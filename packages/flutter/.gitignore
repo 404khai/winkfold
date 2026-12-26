@@ -7,3 +7,5 @@ pubspec.lock
 example/.dart_tool/
 example/build/
 example/pubspec.lock
+tool/node_modules/
+tool/package-lock.json

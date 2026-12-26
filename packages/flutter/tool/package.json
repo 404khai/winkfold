@@ -1,0 +1,12 @@
+{
+  "name": "winkfold-banner-tools",
+  "private": true,
+  "type": "module",
+  "description": "Dev-only tooling for regenerating the README banner GIFs.",
+  "scripts": {
+    "banner": "node make-banner.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.55.0"
+  }
+}

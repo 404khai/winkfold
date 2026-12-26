@@ -1,10 +1,17 @@
 name: winkfold
-description: Deterministic, animated SVG avatars for Flutter and Dart, ported byte-for-byte from @winkfold/avatars.
-version: 2.7.0
-homepage: https://winkfold.dev
-repository: https://github.com/adityakodez/winkfold
-issue_tracker: https://github.com/adityakodez/winkfold/issues
-license: MIT
+description: >-
+  Deterministic, animated SVG avatars for Flutter and Dart: 183 hand-drawn
+  characters across 9 packs, ported byte-for-byte from @winkfold/avatars.
+version: 1.0.0
+homepage: https://github.com/404khai/winkfold/tree/main/packages/flutter
+repository: https://github.com/404khai/winkfold/tree/main/packages/flutter
+issue_tracker: https://github.com/404khai/winkfold/issues
+topics:
+  - avatar
+  - animation
+  - svg
+  - widget
+  - boring-avatars
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -16,9 +23,16 @@ dependencies:
   flutter_svg: ^2.0.10
 
 dev_dependencies:
+  flutter_lints: ^5.0.0
   flutter_test:
     sdk: flutter
 
 flutter:
   assets:
     - assets/compiled-art.json
+
+screenshots:
+  - description: 'Animated Winkfold avatars from different packs on a light background.'
+    path: doc/banner-light.gif
+  - description: 'Animated Winkfold avatars from different packs on a dark background.'
+    path: doc/banner-dark.gif

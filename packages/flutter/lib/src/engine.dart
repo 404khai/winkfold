@@ -319,19 +319,19 @@ String _packBaseRules(String pack) {
 }
 
 String _stampsInteractiveCss(String sel) =>
-    '${sel}[data-wf-interactive="true"] [data-part="gaze"]{transform:translate(var(--wf-gx,0px),var(--wf-gy,0px));transition:transform 85ms steps(2,end)}'
+    '$sel[data-wf-interactive="true"] [data-part="gaze"]{transform:translate(var(--wf-gx,0px),var(--wf-gy,0px));transition:transform 85ms steps(2,end)}'
     '@media (prefers-reduced-motion:no-preference){'
-    '${sel}[data-wf-interactive="true"]:is(:hover,:focus-visible) [data-part="hover-lift"]{transform:translateY(-2px);transition:transform 100ms steps(1,end)}'
-    '${sel}[data-wf-interactive="true"][data-wf-pop="true"] [data-part="press-eyes"]{animation:wf-st-press-open 280ms steps(1,end) both}'
-    '${sel}[data-wf-interactive="true"][data-wf-pop="true"] [data-part="press-lids"]{animation:wf-st-press-closed 280ms steps(1,end) both}'
-    '${sel}[data-wf-interactive="true"][data-wf-pop="true"] [data-part="press-mouth"]{animation:wf-st-press-mouth 280ms steps(1,end) both}'
-    '${sel}[data-wf-interactive="true"][data-wf-pop="true"] [data-part="halftone"]{animation:wf-st-press-ink 280ms linear both}}';
+    '$sel[data-wf-interactive="true"]:is(:hover,:focus-visible) [data-part="hover-lift"]{transform:translateY(-2px);transition:transform 100ms steps(1,end)}'
+    '$sel[data-wf-interactive="true"][data-wf-pop="true"] [data-part="press-eyes"]{animation:wf-st-press-open 280ms steps(1,end) both}'
+    '$sel[data-wf-interactive="true"][data-wf-pop="true"] [data-part="press-lids"]{animation:wf-st-press-closed 280ms steps(1,end) both}'
+    '$sel[data-wf-interactive="true"][data-wf-pop="true"] [data-part="press-mouth"]{animation:wf-st-press-mouth 280ms steps(1,end) both}'
+    '$sel[data-wf-interactive="true"][data-wf-pop="true"] [data-part="halftone"]{animation:wf-st-press-ink 280ms linear both}}';
 
 String _blocksInteractiveCss(String sel) =>
-    '${sel}[data-wf-interactive="true"] .pupil-track{transform:translate(var(--wf-eye-x,0px),var(--wf-eye-y,0px));transition:transform 160ms cubic-bezier(.23,1,.32,1)}'
-    '${sel}[data-wf-interactive="true"][data-wf-tracking="true"] .pupil-track{transition:transform 45ms linear}'
-    '${sel}[data-wf-interactive="true"][data-wf-tracking="true"] .pupil-track>*{animation-play-state:paused!important}'
-    '${sel}[data-wf-interactive="true"][data-wf-pop="true"]{animation:wf-avatar-pop 280ms cubic-bezier(.23,1,.32,1)}';
+    '$sel[data-wf-interactive="true"] .pupil-track{transform:translate(var(--wf-eye-x,0px),var(--wf-eye-y,0px));transition:transform 160ms cubic-bezier(.23,1,.32,1)}'
+    '$sel[data-wf-interactive="true"][data-wf-tracking="true"] .pupil-track{transition:transform 45ms linear}'
+    '$sel[data-wf-interactive="true"][data-wf-tracking="true"] .pupil-track>*{animation-play-state:paused!important}'
+    '$sel[data-wf-interactive="true"][data-wf-pop="true"]{animation:wf-avatar-pop 280ms cubic-bezier(.23,1,.32,1)}';
 
 String _faceInteractiveCss(String sel, [bool tilt = false]) {
   final active = '$sel[data-wf-interactive="true"]${tilt ? ':not([data-wf-motion="off"])' : ''}';
@@ -457,7 +457,7 @@ String _buildStampAutoPath(bool isSmall) {
     final cx = topX[i];
     d += 'L${jsFixedNum(cx + r, 1)} ${max}A${jsNum(r)} ${jsNum(r)} 0 0 0 ${jsFixedNum(cx - r, 1)} $max';
   }
-  d += 'L${min + ch} ${max}L${min} ${max - ch}';
+  d += 'L${min + ch} ${max}L$min ${max - ch}';
   for (var i = sideY.length - 1; i >= 0; i--) {
     final cy = sideY[i];
     d += 'L$min ${jsFixedNum(cy + r, 1)}A${jsNum(r)} ${jsNum(r)} 0 0 0 $min ${jsFixedNum(cy - r, 1)}';
@@ -513,11 +513,9 @@ String _buildStampSquirclePath(bool small) {
   final o = _squirclePathD(0, 0, 128, 128);
   final right = small ? 'C112.4 123.3 105.4 125.8 ' : 'C112.1 123.5 104.7 126 ';
   final left = small ? 'C22.6 125.8 15.6 123.3 10.2 117.8' : 'C23.3 126 15.9 123.5 10.2 117.8';
-  return o.substring(0, 81) +
-      right +
-      '${bite(88, small ? 127 : 127.2, 127.9)}L${bite(64, 128, 128)}L${bite(40, 127.9, small ? 127 : 127.2)}' +
-      left +
-      o.substring(132);
+  return '${o.substring(0, 81)}$right'
+      '${bite(88, small ? 127 : 127.2, 127.9)}L${bite(64, 128, 128)}L${bite(40, 127.9, small ? 127 : 127.2)}'
+      '$left${o.substring(132)}';
 }
 
 final Map<String, String> _stampPaths = {
@@ -672,8 +670,8 @@ BuiltAvatarSvg buildAvatarSvg(
   if (item.pack == 'doodles') {
     if (shape == 'auto') {
       if (backdropColor != null) {
-        innerMarkup = _frameElement(shape, 100, backdropColor) +
-            '<g transform="translate(7 7) scale(0.86)">$body</g>';
+        innerMarkup =
+            '${_frameElement(shape, 100, backdropColor)}<g transform="translate(7 7) scale(0.86)">$body</g>';
       }
     } else {
       final shapeEl = _frameElement(shape, 100);
@@ -722,8 +720,8 @@ BuiltAvatarSvg buildAvatarSvg(
   } else if (item.framedBody != null) {
     if (shape == 'auto') {
       if (backdropColor != null) {
-        innerMarkup = _frameElement(shape, 100, backdropColor) +
-            '<g transform="translate(10 10) scale(0.8)">$body</g>';
+        innerMarkup =
+            '${_frameElement(shape, 100, backdropColor)}<g transform="translate(10 10) scale(0.8)">$body</g>';
       }
     } else {
       innerMarkup = _wrapClip(frameClipId, _frameElement(shape, 100), body);
