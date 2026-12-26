@@ -225,7 +225,7 @@ export default function Hero({ lineup, pieceIndices, packageName, titleSponsor }
                     >
                       {faceState.departing && (
                         <picture key={`out-${faceState.departing.id}`} className="wf-face-picture wf-face-picture-out">
-                          <source media={REDUCED_MOTION_QUERY} srcSet={faceState.departing.still} />
+                          <source media={(entranceComplete ? "" : "(width<768px),") + REDUCED_MOTION_QUERY} srcSet={faceState.departing.still} />
                           <img src={faceState.departing.src} alt="" draggable={false} />
                         </picture>
                       )}
