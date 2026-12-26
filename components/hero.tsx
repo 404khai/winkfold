@@ -230,7 +230,7 @@ export default function Hero({ lineup, pieceIndices, packageName, titleSponsor }
                         </picture>
                       )}
                       <picture key={activeFace.id} className="wf-face-picture" data-entrance={faceState.entrance}>
-                        <source media={REDUCED_MOTION_QUERY} srcSet={activeFace.still} />
+                        <source media={(entranceComplete ? "" : "(width<768px),") + REDUCED_MOTION_QUERY} srcSet={activeFace.still} />
                         <img src={activeFace.src} alt={`${activeFace.name} (${getPackLabel(activeFace)} animated SVG avatar)`} draggable={false} fetchPriority="high" />
                       </picture>
                     </button>
