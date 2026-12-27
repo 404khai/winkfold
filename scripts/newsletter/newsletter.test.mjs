@@ -57,7 +57,7 @@ ${changelog}`;
 
 const { generateIssue } = newsletter;
 
-test("pack, release and roundup emails use the supplied banner and one tracked internal CTA", () => {
+test("pack, release and roundup emails end with the supplied banner and have one tracked internal CTA", () => {
   assert.equal(typeof newsletter.renderEmail, "function");
   const roundup = { ...teams, kind: "roundup", version: undefined, href: "/library?view=all#faces" };
   for (const issue of [planets, teams, roundup]) {
@@ -65,9 +65,14 @@ test("pack, release and roundup emails use the supplied banner and one tracked i
     assert.ok(subject.includes(issue.title));
     assert.equal(previewText, issue.summary);
     assert.match(lmx, /The Winkfold Post/);
-    assert.match(lmx, /<Image src="https:\/\/images.example\/banner.png" [^>]*width="560" \/>/);
+    assert.equal(lmx.match(/<Image /g).length, 1);
+    assert.match(lmx, /<Image src="https:\/\/images.example\/banner.png" [^>]*width="600" \/>$/);
+    assert.equal(lmx.match(/<ListItem /g).length, issue.highlights.length);
+    assert.doesNotMatch(lmx, /blockColor/);
+    assert.doesNotMatch(newsletter.renderEmail({ ...issue, highlights: [] }, "https://images.example/banner.png").lmx, /<Section|<UnorderedList/);
+    assert.doesNotMatch(lmx, /align="center"/);
     assert.doesNotMatch(lmx, /unsubscribe|undefined|<html/i);
-    const buttons = [...lmx.matchAll(/<Button href="([^"]+)">/g)];
+    const buttons = [...lmx.matchAll(/<Button href="([^"]+)"[^>]*>/g)];
     assert.equal(buttons.length, 1);
     const url = new URL(buttons[0][1].replaceAll("&amp;", "&"));
     const expected = new URL(issue.href, "https://winkfold.dev");
@@ -96,25 +101,30 @@ test("LMX escapes text and attributes without encoding the plain-text subject an
   assert.throws(() => newsletter.renderEmail({ ...issue, href: "//elsewhere.example" }, "https://images.example/x"));
 });
 
-test("banner is a 1200 by 600 PNG with visible Planets textures and real Blocks artwork", async () => {
-  assert.equal(typeof newsletter.renderBanner, "function");
-  async function pixels(avatars) {
-    const png = await newsletter.renderBanner({ ...planets, avatars });
+test("every pack and a mixed release gather whole faces along the bottom of the banner", async () => {
+  const packs = [...new Set(catalog.map(entry => entry.pack))];
+  const casts = packs.map(pack => [catalog.find(entry => entry.pack === pack).id]);
+  casts.push(["planets/opal", "bauhaus/cuppa", "stamps/wink"]);
+  await Promise.all(casts.map(async avatars => {
+    const png = await newsletter.renderBanner({ avatars });
     assert.ok(Buffer.isBuffer(png));
     assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
-    assert.equal(png.readUInt32BE(16), 1200);
-    assert.equal(png.readUInt32BE(20), 600);
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600"><image width="1200" height="600" href="data:image/png;base64,${png.toString("base64")}"/></svg>`;
-    return new Resvg(svg).render().pixels;
-  }
-  const sky = await pixels(planets.avatars);
-  const colors = new Set();
-  for (let i = 0; i < sky.length; i += 4) colors.add(sky.readUInt32BE(i));
-  assert.ok(colors.size > 10000, "expected detailed planet textures");
-  const block = await pixels(["blocks/dismayed-towers"]);
-  let red = 0;
-  for (let i = 0; i < block.length; i += 4) if (block.readUInt32BE(i) === 0xfb0f0fff) red++;
-  assert.ok(red > 10000, "expected the red face to occupy a visible area");
+    const [width, height] = [png.readUInt32BE(16), png.readUInt32BE(20)];
+    assert.deepEqual([width, height], [1200, 440]);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><image width="${width}" height="${height}" href="data:image/png;base64,${png.toString("base64")}"/></svg>`;
+    const { pixels } = new Resvg(svg).render();
+    const alpha = (x, y) => pixels[(y * width + x) * 4 + 3];
+    // The ground is transparent and nothing is cut off at the image edge.
+    for (let x = 0; x < width; x++) assert.ok(!alpha(x, 0) && !alpha(x, height - 1), `${avatars} is cropped`);
+    for (let y = 0; y < height; y++) assert.ok(!alpha(0, y) && !alpha(width - 1, y), `${avatars} is cropped`);
+    // The crowd spans the full width without a wide gap.
+    for (let from = 0; from < width; from += 200) {
+      let painted = 0;
+      for (let x = from; x < from + 200; x += 4) for (let y = 240; y < height; y += 4) if (alpha(x, y)) painted++;
+      assert.ok(painted > 500, `${avatars} leaves a gap at ${from}`);
+    }
+  }));
+  await assert.rejects(newsletter.renderBanner({ avatars: [] }));
 });
 
 test("historical versions and prereleases are excluded even when a pack appeared", () => {

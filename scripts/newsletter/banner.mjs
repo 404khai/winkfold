@@ -1,50 +1,55 @@
 import { readFile } from "node:fs/promises";
 import { Resvg } from "@resvg/resvg-js";
 
-// Center x/y, size and tilt. The lead avatar sits in front of its neighbors.
-const layouts = {
-  1: [[600, 300, 450, 0]],
-  2: [[384, 330, 388, -8], [816, 270, 388, 8]],
-  3: [[600, 300, 426, 0], [218, 350, 302, -10], [982, 250, 302, 10]],
-};
+const root = new URL("../../", import.meta.url);
+const width = 1200;
+const height = 440;
 
-async function avatarImage(id, [cx, cy, size, tilt]) {
+// Center x, bottom, size and tilt. The first three stand in front, where the issue's own
+// avatars go. The last six look over their shoulders.
+const crowd = [
+  [452, 436, 212, -6], [806, 436, 204, 7], [112, 436, 196, -9],
+  [284, 436, 150, 10], [634, 436, 156, -11], [966, 436, 148, -8], [1100, 436, 192, 9],
+  [198, 268, 146, 6], [364, 254, 132, -12], [548, 226, 158, 9], [714, 248, 138, -7], [888, 238, 154, 11], [1034, 262, 136, -10],
+];
+
+async function avatarImage(id, [x, bottom, size, tilt]) {
   if (!/^[a-z0-9-]+\/[a-z0-9-]+$/.test(id)) throw new Error(`Invalid avatar ID: ${id}`);
   const [pack, slug] = id.split("/");
-  const file = new URL(`../../packages/avatars/assets/${pack}/still/${slug}.svg`, import.meta.url);
+  const file = new URL(`packages/avatars/assets/${pack}/still/${slug}.svg`, root);
   // Rasterize each source independently so its filters, clip paths and JPEGs stay local.
   const image = new Resvg(await readFile(file), {
     fitTo: { mode: "width", value: size }, font: { loadSystemFonts: false },
   }).render().asPng();
+  // A tilted square reaches further than a circle. Keep its corners inside the image.
+  const turn = Math.abs(tilt) * Math.PI / 180;
+  const reach = Math.ceil(size / 2 * (Math.cos(turn) + Math.sin(turn))) + 1;
+  const cx = Math.min(width - reach, Math.max(reach, x));
+  const cy = Math.min(height - reach, Math.max(reach, bottom - size / 2));
   return `<image x="${cx - size / 2}" y="${cy - size / 2}" width="${size}" height="${size}"
     transform="rotate(${tilt} ${cx} ${cy})" href="data:image/png;base64,${image.toString("base64")}"/>`;
 }
 
+// The rest of the issue's packs fill in behind its own avatars, repeating only in small packs.
+async function cast(leads) {
+  const catalog = JSON.parse(await readFile(new URL("packages/avatars/catalog.json", root), "utf8"));
+  const packs = [...new Set(leads.map(id => id.split("/")[0]))];
+  const rest = packs.map(pack => {
+    const ids = catalog.filter(entry => entry.pack === pack && !leads.includes(entry.id)).map(entry => entry.id);
+    // Alternate between the end and the start of the pack, since catalog neighbors often share a color.
+    return ids.map((_, i) => i % 2 ? ids[(i - 1) / 2] : ids[ids.length - 1 - i / 2]);
+  });
+  const longest = Math.max(...rest.map(ids => ids.length));
+  const all = [...leads, ...Array.from({ length: longest }, (_, i) => rest.map(ids => ids[i])).flat().filter(Boolean)];
+  return crowd.map((_, i) => all[i % all.length]);
+}
+
+/** The pack's faces gathered along the bottom of the email, on a transparent ground. */
 export async function renderBanner(issue) {
-  const ids = issue.avatars.slice(0, 3);
-  if (!ids.length) throw new Error("A banner needs at least one avatar");
-  const images = await Promise.all(ids.map((id, i) => avatarImage(id, layouts[ids.length][i])));
-  const night = ids.every(id => id.startsWith("planets/"));
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600">
-    <defs>
-      <radialGradient id="sky" r="68%">
-        <stop stop-color="${night ? "#43306e" : "#fff5e1"}"/>
-        <stop offset="1" stop-color="${night ? "#110e29" : "#e3deff"}"/>
-      </radialGradient>
-      <path id="star" d="M0 -22 Q2 -2 19 0 Q2 2 0 22 Q-2 2 -19 0 Q-2 -2 0 -22Z"/>
-    </defs>
-    <rect width="1200" height="600" fill="url(#sky)"/>
-    <g fill="none" stroke="${night ? "#c0b1ff" : "#9984e6"}" opacity=".46" stroke-width="2" transform="rotate(-9 600 300)">
-      <ellipse cx="600" cy="300" rx="672" ry="210"/>
-      <ellipse cx="600" cy="300" rx="800" ry="253"/>
-    </g>
-    <g fill="${night ? "#ffdd9b" : "#775cd7"}">
-      <use href="#star" x="146" y="100"/><use href="#star" x="1040" y="504"/>
-      <use href="#star" transform="translate(324 140) scale(.55)"/>
-      <use href="#star" transform="translate(876 460) scale(.55)"/>
-      <circle cx="198" cy="71" r="5"/><circle cx="1094" cy="463" r="5"/>
-    </g>
-    ${images.reverse().join("\n")}
-  </svg>`;
+  const leads = issue.avatars.slice(0, 3);
+  if (!leads.length) throw new Error("A banner needs at least one avatar");
+  const ids = await cast(leads);
+  const images = await Promise.all(ids.map((id, i) => avatarImage(id, crowd[i])));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${images.reverse().join("\n")}</svg>`;
   return new Resvg(svg, { font: { loadSystemFonts: false } }).render().asPng();
 }

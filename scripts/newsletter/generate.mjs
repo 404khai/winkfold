@@ -59,15 +59,28 @@ export function renderEmail(issue, imageUrl) {
   url.searchParams.set("utm_campaign", issue.slug);
 
   const label = { pack: "New pack", release: "Release", roundup: "Roundup" }[issue.kind];
-  const edition = issue.version ? `${label} · ${issue.version}` : label;
+  const edition = issue.version ? `${label}, version ${issue.version}` : label;
+  const inset = 'paddingLeft="28" paddingRight="28"';
   const lmx = [
-    '<Style backgroundColor="#ffffff" textBaseColor="#111111" />',
-    `<Paragraph><Strong>The Winkfold Post</Strong> · ${xml(edition)}</Paragraph>`,
-    `<H1>${xml(issue.title)}</H1>`,
-    `<Paragraph>${xml(issue.summary)}</Paragraph>`,
-    `<Image src="${xml(imageUrl)}" alt="${xml(issue.title)}" width="560" />`,
-    ...issue.highlights.map(text => `<Paragraph>${xml(text)}</Paragraph>`),
-    `<Button href="${xml(url.href)}">${xml(issue.cta)}</Button>`,
+    // White paper, Quicksand and an ink pill, like the site.
+    `<Style backgroundColor="#ffffff" bodyColor="#ffffff" bodyXPadding="0" bodyYPadding="0" borderWidth="0"
+  bodyFontFamily="Quicksand" bodyFontCategory="sans-serif"
+  textBaseColor="#4a4644" textBaseFontSize="18" textBaseLineHeight="150"
+  heading1Color="#252324" heading1FontSize="42" heading1LineHeight="106" heading1LetterSpacing="-1.6"
+  buttonBodyColor="#252324" buttonTextColor="#ffffff" buttonTextFormat="1" buttonTextFontSize="17"
+  buttonBodyXPadding="28" buttonBodyYPadding="16" buttonBorderRadius="999" />`,
+    `<Paragraph fontSize="15" paddingTop="32" paddingBottom="10" ${inset}><Strong>The Winkfold Post</Strong></Paragraph>`,
+    `<H1 paddingBottom="14" ${inset}>${xml(issue.title)}</H1>`,
+    `<Paragraph paddingBottom="20" ${inset}>${xml(issue.summary)}</Paragraph>`,
+    ...(issue.highlights.length ? [
+      `<Section ${inset}>`, "  <UnorderedList>",
+      ...issue.highlights.map(text => `    <ListItem paddingBottom="8">${xml(text)}</ListItem>`),
+      "  </UnorderedList>", "</Section>",
+    ] : []),
+    `<Button href="${xml(url.href)}" align="left" paddingTop="16" paddingBottom="18" ${inset}>${xml(issue.cta)}</Button>`,
+    `<Paragraph fontSize="14" paddingBottom="28" ${inset}>${xml(edition)}</Paragraph>`,
+    // The faces close the email, like the garden at the foot of the Library.
+    `<Image src="${xml(imageUrl)}" alt="" width="600" />`,
   ].join("\n");
   return { subject: issue.title, previewText: issue.summary, lmx };
 }
