@@ -3,8 +3,9 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type SubmitEvent } from "react";
 import { applyPointerTracking, resetPointerTracking } from "@winkfold/avatars/interact";
 import { createNewsletterForm } from "@/lib/newsletter-form";
+import { BAUHAUS_ART } from "@/packages/avatars/dist/seasons/bauhaus.js";
 import InteractiveAvatarZone from "./interactive-avatar-zone";
-import { GridAvatar } from "./library-grid-avatar";
+import { createGridAvatar } from "./grid-avatar";
 import "./newsletter-signup.css";
 
 const submit = createNewsletterForm(
@@ -14,6 +15,7 @@ const submit = createNewsletterForm(
 // Without Loops settings the form stays off the live site, but still renders in development.
 const enabled = submit !== null || process.env.NODE_ENV === "development";
 const subscribe = () => () => {};
+const GridAvatar = createGridAvatar(BAUHAUS_ART);
 const faces = ["frill", "cuppa", "dizzy", "clover", "fizz"];
 const messages = {
   idle: "",
@@ -24,7 +26,7 @@ const messages = {
   unconfigured: "Signup isn’t connected yet. Add the Loops variables from docs/newsletter.md.",
 };
 
-export default function NewsletterSignup({ source }: { source: string }) {
+export default function NewsletterSignup({ source, heading: Heading = "h2" }: { source: string; heading?: "h1" | "h2" }) {
   const [status, setStatus] = useState<keyof typeof messages>("idle");
   const id = useId();
   const root = useRef<HTMLElement>(null);
@@ -87,7 +89,7 @@ export default function NewsletterSignup({ source }: { source: string }) {
       onPointerMove={event => { if (event.pointerType === "mouse") look({ x: event.clientX, y: event.clientY }); }}
       onPointerLeave={() => look(null)}
     >
-      <h2 id={id}>Meet the new faces first</h2>
+      <Heading id={id}>Meet the new faces first</Heading>
       <p>Get an email when a new pack or a big update is out. Unsubscribe anytime.</p>
       <InteractiveAvatarZone>
         <div className="wf-signup-faces" data-waiting="" aria-hidden="true">
