@@ -17,6 +17,7 @@ import LavenderField from "@/components/lavender-field";
 import IntentLink from "@/components/intent-link";
 import JsonLd from "@/components/json-ld";
 import LibrarySessionPage from "@/components/library-session-page";
+import NewsletterSignup from "@/components/newsletter-signup";
 import { SponsorSlot } from "@/components/sponsor-pill";
 import { packageDownload, packageName } from "@/lib/avatar-package";
 import { getInitialLibrarySession } from "@/lib/library-session-server";
@@ -399,6 +400,10 @@ export default async function DocsPage() {
         <section className="wf-docs-section" aria-labelledby="faq">
           <h2 id="faq" className="wf-docs-section-title">FAQ</h2>
           <DocsFaq items={DOCS_FAQS} />
+        </section>
+
+        <section className="wf-docs-section wf-docs-newsletter" aria-label="Newsletter">
+          <NewsletterSignup source="Winkfold Docs" />
         </section>
       </div>
       <LavenderField />
