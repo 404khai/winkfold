@@ -395,6 +395,10 @@ details[open] > .wf-docs-disclosure svg { transform: rotate(90deg); }
   .wf-docs-comparison .wf-docs-prop-default { display: block; margin: 4px 0 0; }
 }
 .wf-docs-toc { display: none; }
+.wf-docs-toc[inert] { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .wf-docs-toc { transition: opacity 280ms var(--ease-out); }
+}
 @media (min-width: 1160px) {
   .wf-docs-toc {
     display: block; position: absolute; top: 0; bottom: 0; left: calc(100% + 56px); width: 168px;

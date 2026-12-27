@@ -401,11 +401,8 @@ export default async function DocsPage() {
           <h2 id="faq" className="wf-docs-section-title">FAQ</h2>
           <DocsFaq items={DOCS_FAQS} />
         </section>
-
-        <section className="wf-docs-section wf-docs-newsletter" aria-label="Newsletter">
-          <NewsletterSignup source="Winkfold Docs" />
-        </section>
       </div>
+      <NewsletterSignup source="Winkfold Docs" />
       <LavenderField />
     </LibrarySessionPage>
   );
