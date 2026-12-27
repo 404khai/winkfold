@@ -1391,6 +1391,9 @@ try {
     );
     const drawerAtRest = `document.querySelector(".wf-inspector-panel")?.getBoundingClientRect().bottom === innerHeight - 8`;
     await featureSession.waitFor(drawerAtRest, "drawer to settle above the bottom edge");
+    assert.deepEqual(await featureSession.evalJson(`[".wf-inspector-panel", ".wf-inspector-scrim"]
+      .map(selector => getComputedStyle(document.querySelector(selector)).willChange)`), ["transform", "opacity"],
+      "The spring-driven drawer layers must be composited");
     const { handleY, swipeY, rings } = await featureSession.evalJson(`(() => {
       const panel = document.querySelector(".wf-inspector-panel");
       const center = selector => {

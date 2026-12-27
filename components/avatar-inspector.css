@@ -85,7 +85,7 @@ html.dark .wf-inspector-panel {
   --drawer-radius: 36px;
   width: 100%; max-height: min(90dvh, 100%); margin: 0; border-radius: var(--drawer-radius);
   box-shadow: inset 0 0 0 1px var(--dlg-tray-ring), 0 4px 24px rgb(0 0 0 / 0.18);
-  animation: none;
+  animation: none; will-change: transform;
 }
 @supports (corner-shape: superellipse(1.33)) {
   .wf-inspector-panel[data-drawer="true"] { --drawer-radius: 43px; corner-shape: superellipse(1.33); }
@@ -638,6 +638,7 @@ html.dark .wf-inspector-secondary-row {
   font-family: var(--font-display); font-size: 0.75rem; font-weight: 540;
 }
 @media (max-width: 720px) {
+  .wf-inspector-scrim { will-change: opacity; }
   .wf-inspector-layout {
     grid-template-columns: minmax(0, 1fr); min-height: 0; overflow-y: auto; overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
