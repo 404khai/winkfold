@@ -1470,6 +1470,25 @@ try {
     await featureSession.waitFor(`!location.hash && !document.querySelector(".wf-inspector-panel")
       && document.activeElement === ${bloomCard}.querySelector(".wf-lib-avatar-trigger")`, "downward swipe to dismiss and restore focus");
 
+    const planetMotion = `(() => {
+      const hero = document.querySelector('.wf-inspector-hero [data-wf-id="planets/opal"]');
+      return hero && ["wind", "current"].map(part => getComputedStyle(hero.querySelector('[data-part="' + part + '"]')).animationPlayState).join(",");
+    })()`;
+    await featureSession.evalJson(`document.querySelector('[data-avatar-card="planets/opal"] .wf-lib-avatar-trigger').click()`);
+    await featureSession.waitFor(`${planetMotion} === "paused,paused"`, "Planet layers to pause on entry");
+    await featureSession.waitFor(`${drawerAtRest} && ${planetMotion} === "running,running"`, "Planet layers to animate at rest");
+    const planetHandleY = await featureSession.evalJson(`Math.round(document.querySelector(".wf-inspector-drawer-handle").getBoundingClientRect().top + 2)`);
+    await touchDrawer("touchStart", planetHandleY);
+    await touchDrawer("touchMove", planetHandleY + 65);
+    assert.equal(await featureSession.evalJson(planetMotion), "paused,paused", "Planet layers pause during a pull");
+    await touchDrawer("touchCancel");
+    await featureSession.waitFor(`${drawerAtRest} && ${planetMotion} === "running,running"`, "Planet layers to resume after a canceled pull");
+    assert.equal(await featureSession.evalJson(`(() => {
+      document.querySelector(".wf-inspector-close").click();
+      return ${planetMotion};
+    })()`), "paused,paused", "Planet layers pause on dismissal");
+    await featureSession.waitFor(`!location.hash && !document.querySelector(".wf-inspector-panel")`, "close mobile Planet inspector");
+
     await browser.cdp.send("Emulation.setEmulatedMedia", {
       features: [{ name: "prefers-reduced-motion", value: "reduce" }],
     }, mobileSession);

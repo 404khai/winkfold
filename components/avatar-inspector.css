@@ -145,6 +145,9 @@ html.dark .wf-inspector-panel {
   position: relative; z-index: 1; display: grid; place-items: center;
   animation: wf-hero-swap 180ms var(--ease-out) both;
 }
+.wf-inspector-panel[data-drawer-moving] .wf-inspector-hero [data-wf-pack="planets"] :is([data-part="wind"], [data-part="current"]) {
+  animation-play-state: paused;
+}
 .wf-inspector-compare-label {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 24px;
   font: 600 0.75rem var(--font-display); color: var(--dlg-stage-fg);
