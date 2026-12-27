@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import IntentLink from "@/components/intent-link";
 import { usePathname } from "next/navigation";
@@ -9,6 +10,7 @@ import { GITHUB_REPO_URL, GITHUB_STAR_NUDGE_EVENT } from "@/lib/github";
 import type { GitHubStars } from "@/lib/github-stars";
 import type { IceAudioController } from "@/lib/ice-shatter";
 import { useFlipIndicator, useReducedMotion } from "@/lib/motion";
+import { isSponsorActive, navSponsor, type NavSponsor } from "@/lib/title-sponsor";
 import { animateThemeIcon, ThemeIcon } from "./icons";
 import "./site-nav.css";
 
@@ -173,6 +175,55 @@ function useGitHubStarNudge(pathname: string, reducedMotion: boolean) {
       beginCloseHint();
     },
   };
+}
+
+function NavSponsorLink({ sponsor }: { sponsor: NavSponsor }) {
+  const [state, setState] = useState<"idle" | "open" | "closed">("idle");
+  const descriptionId = useId();
+  const open = state === "open";
+
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setState("closed");
+    };
+    window.addEventListener("keydown", dismiss);
+    return () => window.removeEventListener("keydown", dismiss);
+  }, [open]);
+
+  return (
+    <a
+      className="wf-nav-sponsor"
+      href={sponsor.href}
+      target="_blank"
+      rel="sponsored noopener noreferrer"
+      aria-label={`Sponsored by ${sponsor.name}`}
+      aria-describedby={descriptionId}
+      data-open={open}
+      onPointerEnter={(event) => { if (event.pointerType === "mouse") setState("open"); }}
+      onPointerLeave={() => { if (open) setState("closed"); }}
+      onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) setState("open"); }}
+      onBlur={() => setState("closed")}
+      onClick={() => setState("closed")}
+    >
+      <Image src={sponsor.logo} alt="" width={26} height={26} unoptimized />
+      <span className="wf-nav-sponsor-card">
+        <span className="wf-nav-sponsor-surface">
+          {state !== "idle" && (
+            <Image className="wf-nav-sponsor-preview" src={sponsor.preview} alt="" width={1200} height={630} unoptimized />
+          )}
+          <span className="wf-nav-sponsor-body">
+            <span className="wf-nav-sponsor-heading">
+              <Image src={sponsor.logo} alt="" width={22} height={22} unoptimized />
+              {sponsor.name}
+              <span>Sponsored</span>
+            </span>
+            <span id={descriptionId}>{sponsor.tagline}</span>
+          </span>
+        </span>
+      </span>
+    </a>
+  );
 }
 
 function GitHubStarControl({
@@ -734,6 +785,7 @@ export default function SiteNav({ initialStars = null }: { initialStars?: GitHub
         </nav>
 
         <div className="wf-nav-actions">
+          {isSponsorActive(navSponsor) && <NavSponsorLink sponsor={navSponsor} />}
           <GitHubStarControl initialStars={initialStars} pathname={pathname} reducedMotion={reducedMotion} />
           {!menuOpen && <ThemeToggleButton />}
           <button
