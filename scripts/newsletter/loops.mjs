@@ -33,7 +33,7 @@ export async function prepareDraft({ name, listId, apiKey, previewEmail, banner,
   async function checked(step, url, init) {
     let response;
     try {
-      response = await request(url, { ...init, redirect: "error" });
+      response = await request(url, { ...init, redirect: "error", signal: AbortSignal.timeout(15000) });
     } catch {
       throw failure(step);
     }

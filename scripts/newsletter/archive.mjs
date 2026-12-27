@@ -25,8 +25,11 @@ export function buildArchive({ curated, releases, changelog }) {
     const name = campaignName(issue);
     if (names.has(name) || slugs.has(issue.slug)) throw new Error(`Duplicate issue: ${name}`);
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(issue.slug) || (issue.version && !stable.test(issue.version)) ||
-        !/^\/(?!\/)/.test(issue.href) || new URL(issue.href, site).origin !== site ||
-        new Date(issue.date).toISOString().slice(0, 10) !== issue.date) throw new Error(`Invalid issue: ${name}`);
+        !/^\/(?!\/)/.test(issue.href) || (issue.href.length > 1 && issue.href.endsWith("/")) ||
+        new URL(issue.href, site).origin !== site ||
+        new Date(issue.date).toISOString().slice(0, 10) !== issue.date) {
+      throw new Error(`Invalid issue: ${name}`);
+    }
     slugs.add(issue.slug);
     names.add(name);
   }

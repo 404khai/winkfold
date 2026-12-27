@@ -48,6 +48,8 @@ test("uploads just the PNG, targets the list, writes the initial revision and pr
   ]);
   for (const call of calls) {
     assert.equal(call.redirect, "error");
+    assert.ok(call.signal instanceof AbortSignal);
+    assert.equal(call.signal.aborted, false);
     if (call.method !== "PUT") assert.equal(call.headers.get("Authorization"), "Bearer fixture-key");
     if (call.method === "POST" && call.body) assert.equal(call.headers.get("Content-Type"), "application/json");
   }

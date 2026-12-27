@@ -38,6 +38,16 @@ test('one version, one issue even with editorial overrides and multiple triggers
   assert.throws(() => buildArchive({ ...source, curated: [override, override] }));
 });
 
+test('rejects trailing-slash editorial hrefs that would 308 under redirect:error', () => {
+  const [issue] = buildArchive(source);
+  assert.throws(
+    () => buildArchive({ ...source, curated: [{ ...issue, href: '/library/' }] }),
+    /Invalid issue/,
+  );
+  assert.equal(buildArchive({ ...source, curated: [{ ...issue, href: '/library' }] })[0].href, '/library');
+  assert.equal(buildArchive({ ...source, curated: [{ ...issue, href: '/' }] })[0].href, '/');
+});
+
 test('site-only update does not require npm, but must be deployed with the right marker and a live CTA', async () => {
   const issue = { ...buildArchive(source)[0], version: undefined, slug: 'studio' };
   const production = (body, status = 200) => async url => {
