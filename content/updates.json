@@ -1,0 +1,34 @@
+[
+  {
+    "slug": "planets",
+    "date": "2026-12-26",
+    "title": "Meet Planets, 20 worlds in motion",
+    "summary": "Watch clouds drift across Opal, Vesper and 18 more planets, each lit along the rim.",
+    "highlights": [
+      "Choose a circle for the whole planet or a square or squircle for a close-up of the clouds.",
+      "Use the Planets pack on its own, or browse all 183 avatars across nine packs."
+    ],
+    "avatars": ["planets/opal", "planets/vesper", "planets/sol"],
+    "href": "/library/planets",
+    "cta": "Explore Planets",
+    "version": "2.7.0",
+    "newsletter": false,
+    "kind": "pack"
+  },
+  {
+    "slug": "persistent-team-avatars",
+    "date": "2026-12-22",
+    "title": "Keep familiar faces on a changing team",
+    "summary": "When someone joins the team, nobody else needs a new face. Save each person’s avatar ID with assignAvatars and reuse it when the roster changes.",
+    "highlights": [
+      "Expand a group with +N to see the rest of the team in the same row. Press Escape to fold it back up.",
+      "Opt in to keyboard and pointer controls for profile photos, too."
+    ],
+    "avatars": ["profiles/round-frames", "profiles/yellow-bow", "profiles/copper-side-part"],
+    "href": "/docs#assign-avatars",
+    "cta": "Try the team example",
+    "version": "2.6.0",
+    "newsletter": false,
+    "kind": "release"
+  }
+]
