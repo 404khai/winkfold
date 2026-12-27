@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { desktopFillLimit, heroLineup, mobileFillLimit } from "../lib/hero-lineup.js";
 import { audiencePages } from "../lib/audience-pages.js";
+import { splitPetalLayers } from "../packages/avatars/scripts/petals/ink.mjs";
 
 const rootDirectory = fileURLToPath(new URL("..", import.meta.url));
 const packageDirectory = path.join(rootDirectory, "packages", "avatars");
@@ -54,7 +55,16 @@ const filesToHash = catalog.flatMap(({ pack, slug, src, still, id }) => {
   }
   return [src, still];
 });
-const contents = await Promise.all(filesToHash.map(file => readFile(path.join(rootDirectory, "public", file))));
+const contents = await Promise.all(filesToHash.map(async file => {
+  const target = path.join(rootDirectory, "public", file);
+  const bytes = await readFile(target);
+  if (!file.startsWith("/art/petals/")) return bytes;
+
+  // Standalone SVGs always show the unframed flower. Hash and bundle only what we serve.
+  const { body } = splitPetalLayers(bytes.toString("utf8"), file);
+  await writeFile(target, body);
+  return Buffer.from(body);
+}));
 contents.forEach((bytes, i) => artHash.update(filesToHash[i]).update(bytes));
 const { lineup, pieces } = heroLineup(catalog);
 const extras = lineup.filter(item => !pieces.includes(item));

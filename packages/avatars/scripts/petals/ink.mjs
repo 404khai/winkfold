@@ -1,6 +1,13 @@
 // Turns the petal maps from render.py into drawn lines, and packs loose petals into the avatar shapes.
 import { readFile } from "node:fs/promises";
 
+// Only the configurable renderer needs the extra petals for the three frame shapes.
+export function splitPetalLayers(markup, id) {
+  const collars = markup.match(/<g data-layer="collars">[\s\S]*?<\/g>(?=\s*<\/defs>\s*<g data-part="face">)/)?.[0];
+  if (!collars) throw new Error(`Unexpected flower layers: ${id}`);
+  return { collars, body: markup.replace(collars, "") };
+}
+
 export async function loadMap(file) {
   const bytes = await readFile(file);
   const start = 10 + bytes.readUInt16LE(8);

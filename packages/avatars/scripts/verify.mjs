@@ -137,6 +137,9 @@ for (const item of ALL_AVATARS) {
     if (item.pack === "petals") {
       assert.equal(renderPetalsSvg(opts), original);
       const petalCount = original.match(/href="#test-(?:under|over)"/g)?.length ?? 0;
+      // All the petals in a frame share one prepainted image. Loose flowers omit it.
+      const tiles = original.match(/<image id="test-under"[^>]*href="data:image\/png;base64,/g) ?? [];
+      assert.equal(tiles.length, shape === "auto" ? 0 : 1, `${item.id} / ${shape} frame texture`);
       const backed = renderPetalsSvg({ ...opts, background: "#FFE08A" });
       // Shapes are filled by petals alone. A backdrop appears only when one is asked for.
       assert.ok(shape === "auto" ? petalCount === 0 : petalCount >= 20, `${item.id} / ${shape}`);
