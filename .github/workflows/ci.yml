@@ -23,6 +23,8 @@ jobs:
           npm --workspace=@winkfold/avatars run build
           npm --workspace=@winkfold/avatars test
 
+      - run: npm run test:newsletter
+
       - name: Typecheck and lint
         run: |
           npm run typegen
