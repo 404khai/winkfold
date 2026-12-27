@@ -1,12 +1,13 @@
 # The Winkfold Post: Loops draft automation
 
-This backend runs in GitHub Actions. It prepares marketing drafts, not subscriber sends. **An editor must send or schedule each campaign in Loops.** There is no website code, signup endpoint, subscriber export or dependency on a public archive.
+This backend runs in GitHub Actions. It prepares marketing drafts, not subscriber sends. **An editor must send or schedule each campaign in Loops.** The Library page has a signup form that posts straight to Loops. There is no signup endpoint of our own, subscriber export or dependency on a public archive.
 
 ## Activate after merge
 
-1. In [Loops](https://app.loops.so/settings?page=lists), configure the verified domain, `hello` sender, reply handling, company address and unsubscribe footer. Choose a dedicated `Winkfold Updates` mailing list for consenting subscribers. Do not import sponsor contacts. For future signup forms, use a public list and configure [double opt-in](https://loops.so/docs/contacts/double-opt-in) before accepting signups.
-2. Set the GitHub Actions **variable** `LOOPS_LIST_ID` to the list ID, and **secret** `LOOPS_API_KEY` for the same workspace. Optional **secret** `LOOPS_PREVIEW_EMAIL` is one trusted internal address. Setting it authorizes real preview mail for newly prepared drafts only. No Loops credentials or variables are needed by the website.
-3. Last, set Actions **variable** `LOOPS_DRAFTS_FROM` to the first eligible UTC date (`YYYY-MM-DD`). Leave it unset to disable automation. Run **Prepare Winkfold Post drafts** on `main` to reconcile. Both seeded examples have `newsletter: false`.
+1. In [Loops](https://app.loops.so/settings?page=lists), configure the verified domain, `hello` sender, reply handling, company address and unsubscribe footer. Choose a dedicated `Winkfold Updates` mailing list for consenting subscribers. Do not import sponsor contacts. For the signup form, make the list public and turn on [double opt-in](https://loops.so/docs/contacts/double-opt-in) before accepting signups. The form tells people to check their inbox for a confirmation link.
+2. Set the GitHub Actions **variable** `LOOPS_LIST_ID` to the list ID, and **secret** `LOOPS_API_KEY` for the same workspace. Optional **secret** `LOOPS_PREVIEW_EMAIL` is one trusted internal address. Setting it authorizes real preview mail for newly prepared drafts only.
+3. To show the signup form, set the Actions **variables** `NEXT_PUBLIC_LOOPS_FORM_URL` (Loops → Forms → Settings, `https://app.loops.so/api/newsletter-form/<id>`) and `NEXT_PUBLIC_LOOPS_LIST_ID` (the public list ID), then redeploy main. Both values are public and baked into the build. Without them the form is hidden in production. In development it still renders, but does not submit.
+4. Last, set Actions **variable** `LOOPS_DRAFTS_FROM` to the first eligible UTC date (`YYYY-MM-DD`). Leave it unset to disable automation. Run **Prepare Winkfold Post drafts** on `main` to reconcile. Both seeded examples have `newsletter: false`.
 
 ## Prepare an issue
 

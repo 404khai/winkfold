@@ -1,0 +1,99 @@
+/* The hero's cream pill holds the dark pill from the avatar drawer. Bauhaus flowers peek over it. */
+.wf-signup {
+  --signup-shell: linear-gradient(rgb(255 255 255 / 0.3), transparent 45%, rgb(0 0 0 / 0.03)), #f5f3ee;
+  --signup-shell-edge: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -2px 0 rgb(37 35 36 / 0.06), 0 0 0 1px rgb(37 35 36 / 0.1);
+  --signup-shell-shadow: 0 1px 2px rgb(37 35 36 / 0.06), 0 8px 20px -4px rgb(37 35 36 / 0.13);
+  --signup-shell-focus: 0 2px 4px rgb(37 35 36 / 0.09), 0 14px 30px -4px rgb(37 35 36 / 0.24);
+  --signup-button: #252324;
+  --signup-button-hover: #161516;
+  --signup-button-fg: #fcfbf9;
+  --signup-button-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -2px 0 rgb(0 0 0 / 0.35), 0 1px 2px rgb(37 35 36 / 0.2), 0 3px 8px rgb(37 35 36 / 0.16);
+  --signup-error: #b91c1c;
+  display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; margin-top: clamp(80px, 10vw, 112px); text-align: center;
+}
+html.dark .wf-signup {
+  --signup-shell: linear-gradient(rgb(255 255 255 / 0.05), transparent 45%, rgb(0 0 0 / 0.1)), #222023;
+  --signup-shell-edge: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -2px 0 rgb(0 0 0 / 0.36), 0 0 0 1px rgb(244 241 234 / 0.13);
+  --signup-shell-shadow: 0 2px 6px rgb(0 0 0 / 0.42), 0 12px 28px rgb(0 0 0 / 0.5);
+  --signup-shell-focus: 0 2px 8px rgb(0 0 0 / 0.5), 0 10px 32px rgb(244 241 234 / 0.13);
+  --signup-button: #f4f1ea;
+  --signup-button-hover: #ffffff;
+  --signup-button-fg: #181719;
+  --signup-button-shadow: inset 0 1px 0 rgb(255 255 255 / 0.88), inset 0 -2px 0 rgb(24 23 25 / 0.17), 0 1px 3px rgb(0 0 0 / 0.5);
+  --signup-error: #f87171;
+}
+.wf-signup h2 {
+  margin: 0; color: var(--ink); font: 700 clamp(1.625rem, 6vw, 2.125rem)/1.15 var(--font-display);
+  letter-spacing: -0.045em; text-wrap: balance;
+}
+.wf-signup p { margin: 8px 0 0; color: var(--muted-ink); font: 400 0.9375rem/1.5 var(--font-sans); text-wrap: balance; }
+.wf-signup-faces {
+  --face: min(72px, (100vw - 84px) / 5);
+  display: flex; justify-content: center; height: calc(var(--face) * 0.68 + 27px); margin: 26px 0 -27px;
+  /* Cut the faces off behind the pill, but let them hop above it. */
+  clip-path: inset(-48px -48px 0);
+}
+.wf-signup-faces > span { width: var(--face); rotate: var(--lean); translate: 0 var(--sit); }
+.wf-signup-faces svg { display: block; width: 100%; height: auto; }
+.wf-signup-faces > :nth-child(1) { --lean: -9deg; --sit: 6px; --i: 2; }
+.wf-signup-faces > :nth-child(2) { --lean: -4deg; --sit: -8px; --i: 1; }
+.wf-signup-faces > :nth-child(3) { --lean: 3deg; --sit: 0px; --i: 0; }
+.wf-signup-faces > :nth-child(4) { --lean: -3deg; --sit: 1px; --i: 1; }
+.wf-signup-faces > :nth-child(5) { --lean: 8deg; --sit: -3px; --i: 2; }
+.wf-signup form {
+  position: relative; display: flex; width: min(100%, 420px); height: 54px; padding: 5px 6px 7px; border-radius: 9999px;
+  background: var(--signup-shell); box-shadow: var(--signup-shell-edge), var(--signup-shell-shadow);
+  transition: box-shadow 200ms var(--ease-out);
+}
+/* No focus outline: the caret, a deeper shadow and the rising faces show focus. */
+.wf-signup form:has(input:focus) { box-shadow: var(--signup-shell-edge), var(--signup-shell-focus); }
+.wf-signup input {
+  flex: 1; min-width: 0; padding: 0 10px 0 16px; border: 0; border-radius: 9999px; outline: 0; background: transparent;
+  color: var(--ink); font: 450 1rem/1.25 var(--font-sans); letter-spacing: -0.01em;
+  /* Clear the sticky nav and the shape dock when focused. */
+  scroll-margin-block: 86px 150px;
+}
+.wf-signup input::placeholder { color: var(--muted-ink); opacity: 1; }
+.wf-signup input:-webkit-autofill { -webkit-text-fill-color: var(--ink); transition: background-color 0s 99999s; }
+.wf-signup button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; min-width: 104px;
+  padding: 0 18px 1px; border: 0; border-radius: 9999px; background: var(--signup-button); color: var(--signup-button-fg);
+  box-shadow: var(--signup-button-shadow); cursor: pointer; font: 580 0.875rem/1 var(--font-sans); letter-spacing: -0.01em;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: background-color 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.wf-signup button:focus-visible { outline-offset: 2px; }
+.wf-signup[data-status="pending"] button { cursor: wait; }
+.wf-signup button[aria-disabled="true"] { cursor: default; }
+.wf-signup button svg {
+  width: 16px; height: 16px; margin-left: -3px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wf-signup button:not(:disabled, [aria-disabled="true"]):hover { background: var(--signup-button-hover); }
+}
+@media (max-width: 359px) {
+  .wf-signup input { padding: 0 4px 0 14px; }
+  .wf-signup button { min-width: 92px; padding-inline: 12px; }
+}
+/* One line stays reserved so a message never moves the garden. */
+.wf-signup .wf-signup-status { min-height: 1.5em; margin-top: 14px; font-size: 0.8125rem; }
+.wf-signup[data-status="check-inbox"] .wf-signup-status { color: var(--ink); }
+.wf-signup:is([data-status="error"], [data-status="throttled"], [data-status="unconfigured"]) .wf-signup-status { color: var(--signup-error); }
+/* The status line already adds space above the flowers. */
+.wf-signup + .wf-flower-bed { margin-top: clamp(52px, 5vw, 76px); }
+@media (prefers-reduced-motion: no-preference) {
+  .wf-signup-faces > span { transition: translate 420ms var(--ease-spring-soft) calc(var(--i) * 35ms); }
+  .wf-signup:where(:has(input:focus)) .wf-signup-faces > span { translate: 0 calc(var(--sit) - 7px); }
+  .wf-signup:is([data-status="error"], [data-status="throttled"]) .wf-signup-faces > span { translate: 0 calc(var(--sit) + 13px); }
+  .wf-signup[data-status="check-inbox"] .wf-signup-faces > span { animation: wf-signup-hop 520ms ease-in-out calc(var(--i) * 80ms) 2; }
+  .wf-signup button:not(:disabled, [aria-disabled="true"]):active { transform: scale(0.97); transition-duration: 90ms; }
+  .wf-signup button svg path { stroke-dasharray: 1; animation: wf-draw-tick 220ms 60ms var(--ease-out) both; }
+}
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .wf-signup .wf-signup-faces[data-waiting] > span { translate: 0 calc(var(--face) + 12px); }
+  .wf-signup-faces:not([data-waiting]) > span { transition-duration: 560ms; }
+}
+@keyframes wf-signup-hop {
+  40% { transform: translateY(-20px) rotate(-5deg); }
+  70% { transform: translateY(0) scale(1.06, 0.92); }
+}
