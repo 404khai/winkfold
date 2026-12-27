@@ -26,13 +26,13 @@ function checkIssue(issue) {
   for (const id of issue.avatars) assert.ok(catalog.some(entry => entry.id === id), id);
 }
 
-test("Planets and team assignments are dated archive entries, not newsletter candidates", () => {
+test("Planets is the first newsletter and team assignments stay a dated archive entry", () => {
   assert.equal(new Set(issues.map(issue => issue.slug)).size, issues.length);
   for (const issue of issues) checkIssue(issue);
-  for (const version of ["2.7.0", "2.6.0"]) {
+  for (const [version, sent] of [["2.7.0", true], ["2.6.0", false]]) {
     const issue = issues.find(entry => entry.version === version);
     assert.ok(issue, version);
-    assert.equal(issue.newsletter, false);
+    assert.equal(issue.newsletter, sent);
     assert.ok(changelog.includes(`## [${version}] - ${issue.date}`));
   }
   assert.equal(planets.href, "/library/planets");
