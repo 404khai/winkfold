@@ -500,6 +500,7 @@ function attachDrawerMotion(panel: HTMLElement, scrim: HTMLElement, requestClose
   let travel = hiddenY();
   let offset = travel;
   let dismissing = false;
+  const setMoving = (moving: boolean) => panel.toggleAttribute("data-drawer-moving", moving);
   let drag: {
     id: number; x: number; y: number; start: number; handle: boolean;
     moving: boolean; time: number; velocity: number;
@@ -513,11 +514,13 @@ function attachDrawerMotion(panel: HTMLElement, scrim: HTMLElement, requestClose
     offset = y;
     panel.style.transform = `translateY(${y}px)`;
     scrim.style.opacity = String(1 - Math.max(0, Math.min(1, y / travel)));
+    if (y === 0 && !drag?.moving && !dismissing) setMoving(false);
     if (dismissing && y >= travel) {
       dismissing = false;
       onClose();
     }
   });
+  setMoving(true);
   spring.jump({ y: travel });
   spring.set("y", 0);
 
@@ -545,6 +548,7 @@ function attachDrawerMotion(panel: HTMLElement, scrim: HTMLElement, requestClose
       drag.start = offset;
       spring.stop();
     }
+    if (!drag.moving) setMoving(true);
     drag.moving = true;
     const distance = drag.start + dy;
     const next = distance >= 0 ? distance : -Math.pow(-distance, 0.72);
@@ -568,6 +572,7 @@ function attachDrawerMotion(panel: HTMLElement, scrim: HTMLElement, requestClose
     const speed = released && e.timeStamp - time <= 80 ? Math.max(-4000, Math.min(4000, velocity)) : 0;
     const threshold = Math.min(140, travel * 0.28);
     if (released && offset > 20 && (speed > 600 || (offset > threshold && speed > -600))) requestClose(speed);
+    else if (offset === 0 && speed === 0) setMoving(false);
     else spring.set("y", 0, speed);
   }
 
@@ -586,12 +591,14 @@ function attachDrawerMotion(panel: HTMLElement, scrim: HTMLElement, requestClose
       travel = hiddenY();
       if (offset >= travel) return onClose();
       dismissing = true;
+      setMoving(true);
       // Aim just beyond the edge to avoid waiting for the last pixels of spring decay.
       spring.set("y", travel + 32, velocity);
     },
     dispose() {
       events.abort();
       spring.stop();
+      setMoving(false);
       panel.style.transform = "";
       scrim.style.opacity = "";
     },
