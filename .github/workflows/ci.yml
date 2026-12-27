@@ -10,8 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -27,14 +25,14 @@ jobs:
 
       - run: npm run test:newsletter
 
-      - name: Production build (includes release archive generation)
-        run: npm run build
-
       - name: Typecheck and lint
         run: |
           npm run typegen
           npm run typecheck
           npm run lint
+
+      - name: Production build
+        run: npm run build
 
       - name: Library E2E & API checks
         run: npm run test:e2e

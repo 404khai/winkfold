@@ -23,7 +23,6 @@ import PackSponsorCard from "./pack-sponsor-card";
 import { SponsorSlot } from "./sponsor-pill";
 import { GridAvatar, itemsByPack, type LibraryAvatarItem } from "./library-grid-avatar";
 import LibraryShapeDock from "./library-shape-dock";
-import NewsletterSignup from "./newsletter-signup";
 import SunflowerField from "./sunflower-field";
 
 let inspectorPreload: Promise<unknown> | null = null;
@@ -349,8 +348,7 @@ export default function LibraryShowcase({
         <p className="wf-docs-summary">
           Explore every pack and compare shapes. Download{" "}
           <a href={buildZipHref("all", selectedShape, selectedPalette)} download className="wf-docs-link">all {totalCount} SVGs (.zip)</a>{" "}
-          or jump to the <IntentLink href="/docs" className="wf-docs-link">docs</IntentLink>. See what’s new in{" "}
-          <IntentLink href="/updates" className="wf-docs-link">The Winkfold Post</IntentLink>.
+          or jump to the <IntentLink href="/docs" className="wf-docs-link">docs</IntentLink>.
         </p>
         <AskChatGPT
           question="Which pack fits my app?"
@@ -390,7 +388,6 @@ export default function LibraryShowcase({
         })}
       </div>
 
-      <NewsletterSignup source="Library" />
       <SunflowerField />
 
       <LibraryShapeDock activePackId={sectionId} packSponsors={packSponsors} paused={!!inspected} onRandom={rollAvatar} />

@@ -19,8 +19,6 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0 # Reconstruct issues from prior avatar releases.
 
       - uses: actions/setup-node@v4
         with:
@@ -29,9 +27,6 @@ jobs:
 
       - run: npm ci
       - run: npm run build:vinext
-        env:
-          NEXT_PUBLIC_LOOPS_FORM_URL: ${{ vars.NEXT_PUBLIC_LOOPS_FORM_URL }}
-          NEXT_PUBLIC_LOOPS_LIST_ID: ${{ vars.NEXT_PUBLIC_LOOPS_LIST_ID }}
       - run: npm run typecheck
       - run: npx cf deploy --prebuilt --dry-run
 

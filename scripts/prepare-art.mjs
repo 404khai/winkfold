@@ -5,9 +5,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { desktopFillLimit, heroLineup, mobileFillLimit } from "../lib/hero-lineup.js";
 import { audiencePages } from "../lib/audience-pages.js";
-import { writeArchive } from "./newsletter/archive.mjs";
-
-writeArchive();
 
 const rootDirectory = fileURLToPath(new URL("..", import.meta.url));
 const packageDirectory = path.join(rootDirectory, "packages", "avatars");

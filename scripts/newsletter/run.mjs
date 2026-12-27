@@ -21,7 +21,7 @@ export async function run({
     if (!issue) throw new Error("Unknown issue slug");
     return save(issue.slug, await renderBanner(issue), renderEmail(issue, "banner.png"));
   }
-  const { LOOPS_DRAFTS_FROM: start, NEXT_PUBLIC_LOOPS_LIST_ID: listId, LOOPS_API_KEY: apiKey } = env;
+  const { LOOPS_DRAFTS_FROM: start, LOOPS_LIST_ID: listId, LOOPS_API_KEY: apiKey } = env;
   if (!apiKey || !listId || !/^\d{4}-\d{2}-\d{2}$/.test(start) || !Number.isFinite(Date.parse(start)) ||
       new Date(start).toISOString().slice(0, 10) !== start) throw new Error("Incomplete Loops configuration");
 

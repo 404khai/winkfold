@@ -40,6 +40,6 @@ jobs:
         run: node scripts/newsletter/run.mjs --draft
         env:
           LOOPS_DRAFTS_FROM: ${{ vars.LOOPS_DRAFTS_FROM }}
-          NEXT_PUBLIC_LOOPS_LIST_ID: ${{ vars.NEXT_PUBLIC_LOOPS_LIST_ID }}
+          LOOPS_LIST_ID: ${{ vars.LOOPS_LIST_ID }}
           LOOPS_API_KEY: ${{ secrets.LOOPS_API_KEY }}
           LOOPS_PREVIEW_EMAIL: ${{ secrets.LOOPS_PREVIEW_EMAIL }}

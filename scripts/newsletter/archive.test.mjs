@@ -13,11 +13,13 @@ test('after a patch is tagged, new work in the checkout cannot change its catalo
   assert.deepEqual(readArchive(path => files[path], git), []);
 });
 
-test('same slug with changed copy cannot use an earlier deployment', async () => {
-  const [original] = buildArchive(source);
-  const [edited] = buildArchive({ ...source, changelog: source.changelog.replace('New feature', 'Updated copy') });
-  assert.notEqual(original.revision, edited.revision);
-  assert.equal(await isReady(edited, async () => new Response(`data-update="${original.revision}"`)), false);
+test('a missing npm release defers a draft without requesting a website archive', async () => {
+  const [issue] = buildArchive(source);
+  const ready = await isReady(issue, async url => {
+    assert.equal(url, 'https://registry.npmjs.org/@winkfold%2Favatars/2.8.0');
+    return new Response(null, { status: 404 });
+  });
+  assert.equal(ready, false);
 });
 
 const catalog = [{ id: 'planets/opal', pack: 'planets' }];
@@ -48,15 +50,15 @@ test('rejects trailing-slash editorial hrefs that would 308 under redirect:error
   assert.equal(buildArchive({ ...source, curated: [{ ...issue, href: '/' }] })[0].href, '/');
 });
 
-test('site-only update does not require npm, but must be deployed with the right marker and a live CTA', async () => {
-  const issue = { ...buildArchive(source)[0], version: undefined, slug: 'studio' };
-  const production = (body, status = 200) => async url => {
-    assert.ok(url.startsWith('https://winkfold.dev/'));
-    return url.endsWith('/updates/studio') ? new Response(body) : new Response('', {status});
-  };
-  assert.equal(await isReady(issue, production('stale')), false);
-  assert.equal(await isReady(issue, production(`data-update="${issue.revision}"`, 404)), false);
-  assert.equal(await isReady(issue, production(`data-update="${issue.revision}"`)), true);
+test('site-only stories need only the live CTA, not an archive page or npm', async () => {
+  const issue = { ...buildArchive(source)[0], version: undefined, href: '/library/planets' };
+  for (const status of [200, 404]) {
+    const ready = await isReady(issue, async url => {
+      assert.equal(url, 'https://winkfold.dev/library/planets');
+      return new Response('', { status });
+    });
+    assert.equal(ready, status === 200);
+  }
 });
 
 test('both npm and production must be ready, in either order', async () => {
@@ -64,7 +66,7 @@ test('both npm and production must be ready, in either order', async () => {
   for (const published of [true, false]) for (const deployed of [true, false]) {
     const request = async url => url.startsWith('https://registry.npmjs.org/')
       ? Response.json({ version: published ? '2.8.0' : '2.7.0' })
-      : new Response(deployed ? `data-update="${issue.revision}"` : '');
+      : new Response('', { status: deployed ? 200 : 404 });
     assert.equal(await isReady(issue, request), published && deployed);
   }
 });

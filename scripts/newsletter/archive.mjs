@@ -1,7 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
+import { readFileSync } from "node:fs";
 import { generateIssue } from "./generate.mjs";
 
 const site = "https://winkfold.dev";
@@ -33,13 +31,7 @@ export function buildArchive({ curated, releases, changelog }) {
     slugs.add(issue.slug);
     names.add(name);
   }
-  return issues.sort((a, b) => b.date.localeCompare(a.date)).map(issue => ({
-    ...issue, revision: createHash("sha256").update(JSON.stringify(issue)).digest("hex").slice(0, 20),
-  }));
-}
-
-export function writeArchive() {
-  writeFileSync(new URL("../../content/archive.generated.json", import.meta.url), JSON.stringify(readArchive()));
+  return issues.sort((a, b) => b.date.localeCompare(a.date));
 }
 
 const runGit = (...args) => execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
@@ -72,8 +64,6 @@ export function readArchive(load = read, git = runGit) {
   return buildArchive({ curated, releases, changelog });
 }
 
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) writeArchive();
-
 export async function isReady(issue, request = fetch) {
   async function get(url) {
     const response = await request(url, { redirect: "error", signal: AbortSignal.timeout(15000) });
@@ -81,8 +71,6 @@ export async function isReady(issue, request = fetch) {
     if (!response.ok) throw new Error(`Readiness check failed for ${url}: ${response.status}`);
     return response;
   }
-  const page = await get(`${site}/updates/${issue.slug}`);
-  if (!page || !(await page.text()).includes(`data-update="${issue.revision}"`)) return false;
   if (issue.version) {
     const published = await get(`https://registry.npmjs.org/@winkfold%2Favatars/${issue.version}`);
     if (!published || (await published.json()).version !== issue.version) return false;

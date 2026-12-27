@@ -5,7 +5,7 @@ import { readArchive } from "./archive.mjs";
 
 const [planets] = readArchive().filter(issue => issue.slug === "planets");
 const issue = { ...planets, date: "2027-01-14", version: "2.8.0", slug: "new-release", newsletter: true };
-const config = { LOOPS_DRAFTS_FROM: "2027-01-10", NEXT_PUBLIC_LOOPS_LIST_ID: "updates", LOOPS_API_KEY: "offline" };
+const config = { LOOPS_DRAFTS_FROM: "2027-01-10", LOOPS_LIST_ID: "updates", LOOPS_API_KEY: "offline" };
 const clock = new Date("2027-01-15T12:00Z");
 const fail = () => assert.fail("Unexpected side effect");
 
