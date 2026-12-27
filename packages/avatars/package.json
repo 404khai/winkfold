@@ -35,11 +35,11 @@
   "homepage": "https://winkfold.dev",
   "repository": {
     "type": "git",
-    "url": "https://github.com/adityakodez/winkfold.git",
+    "url": "https://github.com/AdityaKodez/winkfold.git",
     "directory": "packages/avatars"
   },
   "bugs": {
-    "url": "https://github.com/adityakodez/winkfold/issues"
+    "url": "https://github.com/AdityaKodez/winkfold/issues"
   },
   "engines": {
     "node": ">=18.0.0"

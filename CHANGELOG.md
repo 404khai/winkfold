@@ -6,18 +6,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-### Added
-- `<WinkfoldProvider embedStyles={...} nonce={...}>` and `useWinkfoldConfig()` (exported from `@winkfold/avatars` and pack subpaths) for app-wide strict-CSP configuration without repeating props on every avatar.
-- Optional `nonce` prop on `Avatar`, `AvatarGroup`, pack-specific components, `/server` components, `@winkfold/avatars/core` (`renderAvatarSvg` / `serializeBuiltSvg`), and `@winkfold/avatars/web` (`<winkfold-avatar embed-styles="false" nonce="...">` / `mountAvatar`), plus `embedStyles` support in `/core` and `/web`.
-- Group interactive member rules (`[data-wf-member]`) in prebuilt `@winkfold/avatars/styles.css` and per-pack `@winkfold/avatars/styles/<pack>.css` stylesheets.
-- MIT `LICENSE` and artwork provenance `NOTICE` files at the repository root and in the published `@winkfold/avatars` package.
-- Comprehensive [`MIGRATION.md`](./MIGRATION.md) covering `boring-avatars` drop-in migration, `v1` â†’ `v2` upgrade notes, bundler/ESM guidance, and versioning policy.
-
-### Changed
-
-### Fixed
-- Interactive `AvatarGroup` and pack-specific `*AvatarGroup` components (including `BlocksAvatarGroup`) now respect `embedStyles={false}` and emit zero `<style>` tags during SSR and after hydration.
-
 ## [2.8.2] - 2026-12-27
 
 ### Fixed
@@ -84,9 +72,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Pixels pack with 16 crisp-edge pixel avatars, shape framing, and interactive tracking.
 - Stamps and Pixels exports for React, React Server Components, the web component, and per-pack stylesheets.
 - Six new friendly, playful, and calm Blocks characters: `sunny-grin`, `curious-tilt`, `cozy-doze`, `gentle-calm`, `starry-beam`, and `thoughtful-hm`.
+- `<WinkfoldProvider embedStyles={...} nonce={...}>` and `useWinkfoldConfig()` (exported from `@winkfold/avatars` and pack subpaths) for app-wide strict-CSP configuration without repeating props on every avatar.
+- Optional `nonce` prop on `Avatar`, `AvatarGroup`, pack-specific components, `/server` components, `@winkfold/avatars/core` (`renderAvatarSvg` / `serializeBuiltSvg`), and `@winkfold/avatars/web` (`<winkfold-avatar embed-styles="false" nonce="...">` / `mountAvatar`), plus `embedStyles` support in `/core` and `/web`.
+- Group interactive member rules (`[data-wf-member]`) in prebuilt `@winkfold/avatars/styles.css` and per-pack `@winkfold/avatars/styles/<pack>.css` stylesheets.
+- MIT `LICENSE` and artwork provenance `NOTICE` files at the repository root and in the published `@winkfold/avatars` package.
+- Comprehensive [`MIGRATION.md`](./MIGRATION.md) covering `boring-avatars` drop-in migration, `v1` â†’ `v2` upgrade notes, bundler/ESM guidance, and versioning policy.
 
 ### Changed
 - Expanded the catalog from 80 to 118 avatars. Expanding Blocks from 20 to 26 changes unpinned name-to-avatar selection for `variant="all"` and `variant="blocks"`; pinned avatar IDs remain stable.
+
+### Fixed
+- Interactive `AvatarGroup` and pack-specific `*AvatarGroup` components (including `BlocksAvatarGroup`) now respect `embedStyles={false}` and emit zero `<style>` tags during SSR and after hydration.
 
 ## [2.0.0] - 2026-12-08
 
