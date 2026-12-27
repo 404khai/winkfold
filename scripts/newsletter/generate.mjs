@@ -70,7 +70,7 @@ export function renderEmail(issue, imageUrl) {
   buttonBodyColor="#252324" buttonTextColor="#ffffff" buttonTextFormat="1" buttonTextFontSize="17"
   buttonBodyXPadding="28" buttonBodyYPadding="16" buttonBorderRadius="999" />`,
     `<Paragraph fontSize="15" paddingTop="32" paddingBottom="10" ${inset}><Strong>The Winkfold Post</Strong></Paragraph>`,
-    `<H1 paddingBottom="14" ${inset}>${xml(issue.title)}</H1>`,
+    `<H1 paddingBottom="14" ${inset}><Strong>${xml(issue.title)}</Strong></H1>`,
     `<Paragraph paddingBottom="20" ${inset}>${xml(issue.summary)}</Paragraph>`,
     ...(issue.highlights.length ? [
       `<Section ${inset}>`, "  <UnorderedList>",
