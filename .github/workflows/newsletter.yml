@@ -1,0 +1,45 @@
+name: Prepare Winkfold Post drafts
+
+on:
+  workflow_run:
+    workflows: ["Deploy to Cloudflare", "Publish @winkfold/avatars"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: winkfold-post-production
+  cancel-in-progress: false
+
+jobs:
+  drafts:
+    if: >-
+      github.repository == 'AdityaKodez/winkfold' && github.ref == 'refs/heads/main' &&
+      vars.LOOPS_DRAFTS_FROM != '' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Never execute code or consume artifacts from the triggering ref.
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Prepare drafts for manual review in Loops
+        run: node scripts/newsletter/run.mjs --draft
+        env:
+          LOOPS_DRAFTS_FROM: ${{ vars.LOOPS_DRAFTS_FROM }}
+          NEXT_PUBLIC_LOOPS_LIST_ID: ${{ vars.NEXT_PUBLIC_LOOPS_LIST_ID }}
+          LOOPS_API_KEY: ${{ secrets.LOOPS_API_KEY }}
+          LOOPS_PREVIEW_EMAIL: ${{ secrets.LOOPS_PREVIEW_EMAIL }}
