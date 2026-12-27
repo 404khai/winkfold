@@ -29,19 +29,26 @@ export async function run({
   // delayed registry update can be reconciled without replaying the archive.
   const today = now.toISOString().slice(0, 10);
   const earliest = new Date(now.getTime() - 13 * 86400000).toISOString().slice(0, 10);
+  const errors = [];
   for (const issue of issues) {
     if (issue.newsletter !== true || issue.date < start || issue.date < earliest || issue.date > today) continue;
-    if (!await ready(issue)) {
-      await log(`Waiting for production or npm: ${issue.slug}. Re-run after both are available.`);
-      continue;
+    try {
+      if (!await ready(issue)) {
+        await log(`Waiting for production or npm: ${issue.slug}. Re-run after both are available.`);
+        continue;
+      }
+      const result = await draft({
+        name: campaignName(issue), apiKey, listId, previewEmail: env.LOOPS_PREVIEW_EMAIL,
+        banner: await renderBanner(issue), makeEmail: url => renderEmail(issue, url),
+      });
+      const status = result.created ? "Draft prepared" : "Existing campaign — unchanged; check for partial edits";
+      await log(`${status}: [Review ${issue.slug} in Loops](${result.url})`);
+    } catch (error) {
+      await log(`Failed to prepare ${issue.slug}. Check the workflow log before retrying.`);
+      errors.push(error);
     }
-    const result = await draft({
-      name: campaignName(issue), apiKey, listId, previewEmail: env.LOOPS_PREVIEW_EMAIL,
-      banner: await renderBanner(issue), makeEmail: url => renderEmail(issue, url),
-    });
-    const status = result.created ? "Draft prepared" : "Existing campaign — unchanged; check for partial edits";
-    await log(`${status}: [Review ${issue.slug} in Loops](${result.url})`);
   }
+  if (errors.length) throw new AggregateError(errors, "Newsletter reconciliation incomplete");
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {

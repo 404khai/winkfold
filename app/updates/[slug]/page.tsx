@@ -50,7 +50,7 @@ export default async function IssuePage(props: IssueProps) {
     <main className="wf-post">
       <JsonLd data={jsonLd} />
       <IntentLink href="/updates" className="wf-post-back"><LinkArrow direction="left" /> {postName}</IntentLink>
-      <article className="wf-post-issue" data-update={issue.slug}>
+      <article className="wf-post-issue" data-update={issue.revision}>
         <IssueLine {...issue} />
         <h1>{issue.title}</h1>
         <p>{issue.summary}</p>

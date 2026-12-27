@@ -13,6 +13,7 @@
     "build": "next build",
     "start": "next start",
     "typegen": "next typegen",
+    "pretypecheck": "node scripts/newsletter/archive.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test:package": "npm --workspace=@winkfold/avatars test",

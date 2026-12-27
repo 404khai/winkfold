@@ -1,5 +1,7 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 import { generateIssue } from "./generate.mjs";
 
 const site = "https://winkfold.dev";
@@ -28,17 +30,24 @@ export function buildArchive({ curated, releases, changelog }) {
     slugs.add(issue.slug);
     names.add(name);
   }
-  return issues.sort((a, b) => b.date.localeCompare(a.date));
+  return issues.sort((a, b) => b.date.localeCompare(a.date)).map(issue => ({
+    ...issue, revision: createHash("sha256").update(JSON.stringify(issue)).digest("hex").slice(0, 20),
+  }));
 }
+
+export function writeArchive() {
+  writeFileSync(new URL("../../content/archive.generated.json", import.meta.url), JSON.stringify(readArchive()));
+}
+
+const runGit = (...args) => execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 
 // Reconstruct past issues from release snapshots. Include the current version even
 // before tagging: deploy and npm publication can happen in either order.
-export function readArchive() {
-  const curated = JSON.parse(read("content/updates.json"));
-  const changelog = read("CHANGELOG.md");
-  const current = JSON.parse(read("packages/avatars/package.json")).version;
+export function readArchive(load = read, git = runGit) {
+  const curated = JSON.parse(load("content/updates.json"));
+  const changelog = load("CHANGELOG.md");
+  const current = JSON.parse(load("packages/avatars/package.json")).version;
   const path = "packages/avatars/catalog.json";
-  const git = (...args) => execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
   let versions = [];
   try {
     versions = git("tag", "--merged", "HEAD", "--sort=v:refname", "--list", "avatars-v*")
@@ -46,17 +55,21 @@ export function readArchive() {
   } catch (error) {
     if (process.env.GITHUB_ACTIONS) throw error; // local source archives may have no .git
   }
-  if (stable.test(current) && !versions.includes(current)) versions.push(current);
   const releases = [];
   let previousCatalog;
   for (const version of versions) {
     if (version.localeCompare("2.7.0", "en", { numeric: true }) < 0) continue;
-    const catalog = JSON.parse(version === current ? read(path) : git("show", `refs/tags/avatars-v${version}:${path}`));
+    const catalog = JSON.parse(git("show", `refs/tags/avatars-v${version}:${path}`));
     releases.push({ version, catalog, previousCatalog });
     previousCatalog = catalog;
   }
+  if (stable.test(current) && !versions.includes(current)) {
+    releases.push({ version: current, catalog: JSON.parse(load(path)), previousCatalog });
+  }
   return buildArchive({ curated, releases, changelog });
 }
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) writeArchive();
 
 export async function isReady(issue, request = fetch) {
   async function get(url) {
@@ -66,7 +79,7 @@ export async function isReady(issue, request = fetch) {
     return response;
   }
   const page = await get(`${site}/updates/${issue.slug}`);
-  if (!page || !(await page.text()).includes(`data-update="${issue.slug}"`)) return false;
+  if (!page || !(await page.text()).includes(`data-update="${issue.revision}"`)) return false;
   if (issue.version) {
     const published = await get(`https://registry.npmjs.org/@winkfold%2Favatars/${issue.version}`);
     if (!published || (await published.json()).version !== issue.version) return false;

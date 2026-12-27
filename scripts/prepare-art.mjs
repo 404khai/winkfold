@@ -5,10 +5,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { desktopFillLimit, heroLineup, mobileFillLimit } from "../lib/hero-lineup.js";
 import { audiencePages } from "../lib/audience-pages.js";
-import { readArchive } from "./newsletter/archive.mjs";
+import { writeArchive } from "./newsletter/archive.mjs";
 
-// Keep the same release snapshots in the website and the draft workflow.
-await writeFile(new URL("../content/archive.generated.json", import.meta.url), JSON.stringify(readArchive()));
+writeArchive();
 
 const rootDirectory = fileURLToPath(new URL("..", import.meta.url));
 const packageDirectory = path.join(rootDirectory, "packages", "avatars");

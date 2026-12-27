@@ -27,6 +27,14 @@ test("live run excludes archive-only, pre-activation, stale, future and unpublis
   await run({ issues: [issue], live: true, env: config, now: new Date("2027-03-01"), ready: fail, draft: fail });
 });
 
+test("a readiness error fails the run only after checking remaining issues", async () => {
+  const seen = [];
+  await assert.rejects(run({ issues: [issue, { ...issue, slug: "second" }], live: true, env: config, now: clock,
+    ready: i => { seen.push(i.slug); if (i.slug === issue.slug) throw new Error("unavailable"); return false; },
+    draft: fail, log: () => {} }));
+  assert.deepEqual(seen, ["new-release", "second"]);
+});
+
 test("live mode fails closed without the opt-in date, list ID or key", async () => {
   for (const key of Object.keys(config)) {
     await assert.rejects(run({ issues: [issue], live: true, now: clock, env: { ...config, [key]: "" }, ready: fail, draft: fail }), /configuration/i);

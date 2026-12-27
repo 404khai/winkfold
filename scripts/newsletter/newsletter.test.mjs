@@ -154,6 +154,6 @@ test("minor and major releases use only their own dated changelog section", () =
     assert.equal(issue.summary, "New clouds for Avatar.");
     assert.deepEqual(issue.highlights, ["Pick a shape for each face.", "Clearer edges."]);
   }
-  assert.equal(generateIssue({ ...release("2.8.0"), changelog }), null);
+  assert.equal(generateIssue({ ...release("2.8.0"), changelog: "## [2.7.0] - 2026-12-26\n- Earlier release." }), null);
   assert.equal(generateIssue({ ...release("2.8.0"), changelog: "## [2.8.0] - 2027-01-05\n### Added\n" }), null);
 });
