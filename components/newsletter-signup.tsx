@@ -35,6 +35,7 @@ export default function NewsletterSignup({ source }: { source: string }) {
   useEffect(() => {
     const crowd = root.current?.querySelector(".wf-signup-faces");
     if (!crowd) return;
+    if (typeof IntersectionObserver === "undefined") return crowd.removeAttribute("data-waiting");
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       crowd.removeAttribute("data-waiting");
