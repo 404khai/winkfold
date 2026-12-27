@@ -600,9 +600,12 @@ interface BodyVariants {
   framed?: CompiledTemplate;
   framedCircle?: CompiledTemplate;
   framedBox?: CompiledTemplate;
-  collars?: Partial<Record<AvatarShape, CompiledTemplate>>;
+  collars?: Record<string, CompiledTemplate>;
   bloomRecolored?: CompiledTemplate;
 }
+
+// Painted frame petals stay sharp up to this size on a 2x screen.
+const isSmall = (size?: number | string) => Number(size) <= 64;
 
 const bodyTemplateCache = new WeakMap<CompiledAvatar, BodyVariants>();
 const BLOOM_STOP_RE = /stop-color="(#[\da-f]{6})"(?: stop-opacity="([\d.]+)")?/gi;
@@ -630,13 +633,14 @@ function recolorBloomStops(markup: string): string {
   });
 }
 
-function getBodyTemplate({ item, shape, inkColor }: ResolvedAvatar, isBoxFramed: boolean): CompiledTemplate {
+function getBodyTemplate({ item, shape, inkColor }: ResolvedAvatar, isBoxFramed: boolean, size?: number | string): CompiledTemplate {
   let variants = bodyTemplateCache.get(item);
   if (!variants) bodyTemplateCache.set(item, variants = Object.create(null) as BodyVariants);
   if (item.collars && shape !== "auto") {
+    const petals = isSmall(size) ? "painted" : "drawn";
     // More petals fill the shape behind the flower. They stay put while it sways.
-    return (variants.collars ??= {})[shape] ??= compileTemplate(
-      `${item.framedFill}${item.collars[shape]}<g transform="translate(50 50) scale(${isBoxFramed ? 0.8 : 0.78}) translate(-50 -50)">${item.body}</g>`
+    return (variants.collars ??= {})[`${shape}-${petals}`] ??= compileTemplate(
+      `${item.framePetals![petals]}${item.framedFill}${item.collars[shape]}<g transform="translate(50 50) scale(${isBoxFramed ? 0.8 : 0.78}) translate(-50 -50)">${item.body}</g>`
     );
   }
   if (item.framedBody && shape !== "auto") {
@@ -775,7 +779,8 @@ export function buildAvatarSvg(
 
   const baseToken = options.idPrefix
     ? options.idPrefix.replace(ID_UNSAFE_RE, "")
-    : `wf-${frameHash(resolved).toString(36)}`;
+    // Both petal versions may sit on one page, so their shared IDs must not collide.
+    : `wf-${frameHash(resolved).toString(36)}${item.framePetals && isSmall(options.size) ? "-s" : ""}`;
   const uniqueToken = season ? `${baseToken}-${season}` : baseToken;
   const frameClipId = `${uniqueToken}-frame`;
 
@@ -834,7 +839,7 @@ export function buildAvatarSvg(
     }
   }
 
-  const body = renderTemplate(getBodyTemplate(resolved, isBoxFramed), [
+  const body = renderTemplate(getBodyTemplate(resolved, isBoxFramed, options.size), [
     blobMarkup,
     color,
     color,

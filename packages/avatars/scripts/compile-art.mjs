@@ -241,13 +241,14 @@ function compilePetal({ id, name, slug, defaultBg }, svg) {
     .replaceAll('filter="none"', 'filter="__TINT__"');
   const { collars, body } = splitPetalLayers(markup, id);
   const defs = collars.match(/<defs>[\s\S]*?<\/defs>/)?.[0];
+  const petals = [...collars.matchAll(/<defs data-petals="(\w+)">([\s\S]*?)<\/defs>/g)].map(([, kind, art]) => [kind, `<defs>${minifySvgBody(art)}</defs>`]);
   const frames = [...collars.matchAll(/<g data-collar="(\w+)">([\s\S]*?<\/g>)<\/g>/g)].map(([, shape, art]) => [shape, minifySvgBody(art)]);
-  if (!defs || frames.length !== 3 || !markup.includes("__BG__") || markup.split("__TINT__").length !== 5 || markup.includes(prefix)) {
+  if (!defs || petals.length !== 2 || frames.length !== 3 || !markup.includes("__BG__") || markup.split("__TINT__").length !== 5 || markup.includes(prefix)) {
     throw new Error(`Unexpected flower artwork: ${id}`);
   }
   return {
     id, slug, pack: "petals", name, viewBox: vb, defaultBg, animRules, keyframes,
-    framedFill: minifySvgBody(defs), collars: Object.fromEntries(frames), body: minifySvgBody(body),
+    framedFill: minifySvgBody(defs), framePetals: Object.fromEntries(petals), collars: Object.fromEntries(frames), body: minifySvgBody(body),
   };
 }
 
@@ -493,6 +494,7 @@ export interface CompiledAvatar {
   readonly topFill?: string;
   readonly framedBody?: string;
   readonly framedFill?: string;
+  readonly framePetals?: Readonly<Record<"drawn" | "painted", string>>;
   readonly collars?: Readonly<Record<string, string>>;
   readonly framedOverlay?: string;
   readonly framedHair?: string;

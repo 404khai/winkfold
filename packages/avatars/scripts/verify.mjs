@@ -137,16 +137,24 @@ for (const item of ALL_AVATARS) {
     if (item.pack === "petals") {
       assert.equal(renderPetalsSvg(opts), original);
       const petalCount = original.match(/href="#test-(?:under|over)"/g)?.length ?? 0;
-      // All the petals in a frame share one prepainted image. Loose flowers omit it.
-      const tiles = original.match(/<image id="test-under"[^>]*href="data:image\/png;base64,/g) ?? [];
-      assert.equal(tiles.length, shape === "auto" ? 0 : 1, `${item.id} / ${shape} frame texture`);
+      // Small frames repeat two painted petals. Larger ones, and SVGs without a set size, keep the drawn lines.
+      for (const [size, painted] of [[32, true], [64, true], [65, false], ["64px", false], [undefined, false]]) {
+        const framed = renderPetalsSvg({ ...opts, size });
+        const tiles = framed.match(/<image id="test-(?:under|over)"[^>]*href="data:image\/png;base64,/g) ?? [];
+        assert.equal(tiles.length, shape !== "auto" && painted ? 2 : 0, `${item.id} / ${shape} / ${size} painted petals`);
+        assert.equal(framed.includes('id="test-hem"'), shape !== "auto" && !painted, `${item.id} / ${shape} / ${size} drawn petals`);
+        for (const [, ref] of framed.matchAll(/(?:url\(|href=")#([^)"]+)/g)) {
+          assert.ok(framed.includes(`id="${ref}"`), `${item.id} / ${shape} / ${size} points to a missing ${ref}`);
+        }
+      }
       const backed = renderPetalsSvg({ ...opts, background: "#FFE08A" });
       // Shapes are filled by petals alone. A backdrop appears only when one is asked for.
       assert.ok(shape === "auto" ? petalCount === 0 : petalCount >= 20, `${item.id} / ${shape}`);
       assert.ok(!original.includes("test-frame") && !original.includes("<rect"), `${item.id} / ${shape} must not bring a backdrop`);
       assert.ok(backed.includes('fill="#FFE08A"') && !original.includes("#FFE08A"));
-      for (const [, ref] of original.matchAll(/(?:url\(|href=")#([^)"]+)/g)) {
-        assert.ok(original.includes(`id="${ref}"`), `${item.id} / ${shape} points to a missing ${ref}`);
+      if (shape !== "auto") {
+        const ids = size => new Set(Array.from(renderPetalsSvg({ avatar: item.id, shape, size }).matchAll(/ id="([^"]+)"/g), m => m[1]));
+        assert.ok(ids(32).isDisjointFrom(ids(128)), `${item.id} / ${shape} reuses IDs across sizes`);
       }
       for (const colors of ["mono", "ocean", [item.defaultBg], ["#FF0088"]]) {
         const colored = renderPetalsSvg({ ...opts, colors });

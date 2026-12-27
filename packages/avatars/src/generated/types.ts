@@ -21,6 +21,7 @@ export interface CompiledAvatar {
   readonly topFill?: string;
   readonly framedBody?: string;
   readonly framedFill?: string;
+  readonly framePetals?: Readonly<Record<"drawn" | "painted", string>>;
   readonly collars?: Readonly<Record<string, string>>;
   readonly framedOverlay?: string;
   readonly framedHair?: string;

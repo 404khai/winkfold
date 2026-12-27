@@ -12,7 +12,7 @@ const renders = process.argv[2];
 if (!renders) throw new Error("Usage: node scripts/draw-petals.mjs <directory with the render.py output>");
 const root = new URL("../assets/petals/", import.meta.url);
 const catalog = new URL("../catalog.json", import.meta.url);
-// Keep the photographic layers small to limit decode work. The foreground ink stays vector.
+// Keep the photographic layers small to limit decode work. The ink stays vector.
 const TEXTURE = 320, FRILL = 220;
 const round = (n, digits = 2) => +n.toFixed(digits);
 
@@ -49,7 +49,7 @@ async function load(file) {
 }
 
 /** Outline the opaque pixels with marching squares, in units of 1/20 on the 100 unit canvas. */
-function trace({ data, size }, tolerance = 0.8) {
+function trace({ data, size }, tolerance = 1.5) {
   const at = (x, y) => (x < 0 || y < 0 || x >= size || y >= size ? 0 : data[(y * size + x) * 4 + 3] / 255) - 0.5;
   const next = new Map();
   const lerp = (a, b) => a / (a - b);
@@ -198,16 +198,13 @@ const drawn = (id, lines, color, width) => `<g transform="scale(.1)" fill="none"
 ${lines.fine && `    <path d="${lines.fine}" stroke-width="${round(5 * width)}" opacity=".55"/>\n`}  </g>`;
 const sparkles = lines => `<path transform="scale(.1)" d="${lines.light}" fill="#FFF" opacity=".95"/>`;
 
-// The same background petal is placed dozens of times per frame. Paint its clipped
-// texture and ink once, leaving shadows and moving highlights as separate layers.
-async function framePetal(frill, reach, lines, line) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="104" height="104" viewBox="-2 -2 104 104">
-    <defs><clipPath id="edge"><path d="${lines.rim}" transform="scale(.1)"/></clipPath></defs>
-    <image clip-path="url(#edge)" x="${reach[0]}" y="${reach[1]}" width="${reach[2]}" height="${reach[3]}" preserveAspectRatio="none" href="${frill.href}"/>
-    ${drawn("hem", lines, line, 1.9)}
-  </svg>`;
-  const png = await sharp(Buffer.from(svg)).png({ palette: true, colours: 64, dither: 0, compressionLevel: 9 }).toBuffer();
-  return { href: `data:image/png;base64,${png.toString("base64")}`, bytes: png.length };
+// A frame repeats two petals dozens of times. Small avatars use a painted copy of each, which draws faster.
+// isSmall() in engine.ts sets the largest avatar that uses them. Beyond it these pixels would show.
+async function paint(defs, id, pad, size) {
+  const box = [-pad, -pad, 100 + 2 * pad, 100 + 2 * pad];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${box.join(" ")}"><defs>${defs}</defs><use href="#${id}"/></svg>`;
+  const png = await sharp(Buffer.from(svg)).png({ palette: true, quality: 70, dither: 0, effort: 10, compressionLevel: 9 }).toBuffer();
+  return { bytes: png.length, image: `<image id="${id}" x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" href="data:image/png;base64,${png.toString("base64")}"/>` };
 }
 
 const entries = JSON.parse(await readFile(catalog, "utf8")).filter(row => row.pack !== "petals");
@@ -246,13 +243,20 @@ for (const [i, flower] of flowers.entries()) {
   const loose = await load(`${slug}-frill.png`);
   shade(loose, petal, base, tone, tint);
   const reach = bounds(loose), frill = await texture(loose, reach, finish, 66, FRILL);
-  const tile = await framePetal(frill, reach, frillLines, line);
+  const loosePetals = `<clipPath id="${id}-edge"><use href="#${id}-hem" transform="scale(.1)"/></clipPath>
+  <g id="${id}-under"><g clip-path="url(#${id}-edge)"><image x="${reach[0]}" y="${reach[1]}" width="${reach[2]}" height="${reach[3]}" preserveAspectRatio="none" href="${frill.href}"/></g>${drawn(`${id}-hem`, frillLines, line, 1.9)}</g>
+  <g id="${id}-over"><g transform="scale(.1)" fill="none" stroke="${line}" stroke-linejoin="round"><use href="#${id}-hem" stroke-width="110" opacity=".2"/><use href="#${id}-hem" stroke-width="60" opacity=".25"/></g><use href="#${id}-under"/></g>`;
+  const under = await paint(loosePetals, `${id}-under`, 2, 80), over = await paint(loosePetals, `${id}-over`, 6, 86);
   // Extra petals grow out from behind the flower until they fill the shape, so it needs no backdrop.
-  const collars = `<g data-layer="collars"><defs>
-  <image id="${id}-under" x="-2" y="-2" width="104" height="104" href="${tile.href}"/>
-  <path id="${id}-hem" d="${frillLines.rim}" stroke-width="15.2" opacity=".75"/>
+  const collars = `<g data-layer="collars"><defs data-petals="drawn">
+  ${loosePetals}
+</defs>
+<defs data-petals="painted">
+  ${under.image}
+  ${over.image}
+</defs>
+<defs>
   <g id="${id}-glint"><g data-part="glint">${sparkles(frillLines)}</g></g>
-  <g id="${id}-over"><g transform="scale(.1)" fill="none" stroke="${line}" stroke-linejoin="round"><use href="#${id}-hem" stroke-width="110" opacity=".2"/><use href="#${id}-hem" stroke-width="60" opacity=".25"/></g><use href="#${id}-under"/></g>
   <radialGradient id="${id}-shade"><stop offset=".76" stop-color="${shadow}" stop-opacity=".6"/><stop offset="1" stop-color="${shadow}" stop-opacity="0"/></radialGradient>
 </defs>
 ${["circle", "squircle", "square"].map(shape => {
@@ -283,7 +287,7 @@ ${box ? `  <g data-part="lean"><g data-part="heart"><g clip-path="url(#${id}-cor
 </svg>
 `;
     await writeFile(new URL(`${kind}/${slug}.svg`, root), svg);
-    if (kind === "still") console.log(`${slug}: ${(petals.bytes / 1024).toFixed(1)} + ${(stamens.bytes / 1024).toFixed(1)} + ${(tile.bytes / 1024).toFixed(1)} KiB textures, ${(svg.length / 1024).toFixed(1)} KiB SVG`);
+    if (kind === "still") console.log(`${slug}: ${(petals.bytes / 1024).toFixed(1)} + ${(stamens.bytes / 1024).toFixed(1)} + ${((frill.bytes + under.bytes + over.bytes) / 1024).toFixed(1)} KiB textures, ${(svg.length / 1024).toFixed(1)} KiB SVG`);
   }
   entries.push({ id: `petals/${slug}`, pack: "petals", name, src: `/art/petals/animated/${slug}.svg`, still: `/art/petals/still/${slug}.svg`, slug, defaultBg: accent });
 }

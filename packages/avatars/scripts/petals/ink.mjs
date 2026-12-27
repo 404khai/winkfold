@@ -111,21 +111,22 @@ const middle = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 
 /** Quadratic curves through the midpoints, in units of 1/10. */
 function curve(points, k, closed) {
-  let [px, py] = [0, 0];
-  const at = p => [Math.round(p[0] * k), Math.round(p[1] * k)];
-  const to = (...list) => {
-    const flat = list.flatMap(p => { const [x, y] = at(p); return [x - px, y - py]; });
-    [px, py] = at(list.at(-1));
-    return flat.join(" ");
-  };
-  const first = closed ? middle(points.at(-1), points[0]) : points[0];
-  let d = `M${at(first).join(" ")}`;
-  [px, py] = at(first);
-  if (closed) {
-    d += "q" + points.map((p, i) => to(p, middle(p, points[(i + 1) % points.length]))).join(" ") + "z";
-  } else {
-    d += "q" + points.slice(1, -1).map((p, i, all) => to(p, i === all.length - 1 ? points.at(-1) : middle(p, points[i + 2]))).join(" ");
-  }
+  const at = p => p.map(n => Math.round(n * k));
+  const start = at(closed ? middle(points.at(-1), points[0]) : points[0]);
+  return smooth(start, (closed ? points : points.slice(1, -1)).map(at), closed ? start : at(points.at(-1))) + (closed ? "z" : "");
+}
+
+/** Every curve mirrors the control point before it, so after the first only the ends need storing. */
+export function smooth([x, y], controls, end) {
+  if (!controls.length) return "";
+  let [cx, cy] = controls[0], d = `M${x} ${y}q${cx - x} ${cy - y} `;
+  controls.forEach((_, i) => {
+    const next = controls[i + 1];
+    // Aim each end so the mirrored point stays within one unit of the next control, or rounding would add up.
+    const [ex, ey] = next ? [Math.round((cx + next[0]) / 2), Math.round((cy + next[1]) / 2)] : end;
+    d += `${i === 1 ? "t" : i ? " " : ""}${ex - x} ${ey - y}`;
+    [cx, cy, x, y] = [2 * ex - cx, 2 * ey - cy, ex, ey];
+  });
   return d.replaceAll(" -", "-");
 }
 
