@@ -15,7 +15,7 @@ import { SITE_URL } from "@/lib/site";
 import { getSponsorAudience } from "@/lib/sponsor-audience";
 import { findSponsorPlacement, packPlacements, packPrice, titlePlacement, type SponsorPlacement, type SponsorPlacementId } from "@/lib/sponsor-placements";
 import { getSponsorAvailability } from "@/lib/sponsor-store";
-import { isSponsorActive } from "@/lib/title-sponsor";
+import { isSponsorActive, navSponsor } from "@/lib/title-sponsor";
 import { audiencePages } from "@/lib/audience-pages";
 import "../docs/docs.css";
 import "./sponsor.css";
@@ -221,6 +221,19 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             <IntentLink className="wf-sponsor-slot" href="/sponsor/checkout/title"><span className="wf-sponsor-action-label">Become the Title Sponsor {actionArrow}</span></IntentLink>
           )}
         </section>
+
+        {isSponsorActive(navSponsor) && (
+          <section className="wf-docs-section" aria-labelledby="navbar-sponsor">
+            <div className="wf-sponsor-heading">
+              <h2 id="navbar-sponsor" className="wf-docs-section-title">Navbar Sponsor</h2>
+              <span className="wf-sponsor-price">3 months</span>
+            </div>
+            <p className="wf-docs-lead">
+              Your logo in the navbar across the site, with a preview card on hover.
+            </p>
+            <div className="wf-sponsor-active-title"><SponsorPill sponsor={navSponsor} label="Currently sponsored by" variant="banner" /></div>
+          </section>
+        )}
 
         <section className="wf-docs-section" aria-labelledby="sponsor-packs">
           <div className="wf-sponsor-heading">
