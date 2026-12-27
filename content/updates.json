@@ -12,7 +12,7 @@
     "href": "/library/planets",
     "cta": "Explore Planets",
     "version": "2.7.0",
-    "newsletter": false,
+    "newsletter": true,
     "kind": "pack"
   },
   {
