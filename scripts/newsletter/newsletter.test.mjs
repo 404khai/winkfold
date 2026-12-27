@@ -65,6 +65,8 @@ test("pack, release and roundup emails end with the supplied banner and have one
     assert.ok(subject.includes(issue.title));
     assert.equal(previewText, issue.summary);
     assert.match(lmx, /The Winkfold Post/);
+    // Loops sets headings in a medium weight unless the text is strong.
+    assert.match(lmx, /<H1 [^>]*><Strong>[^<]+<\/Strong><\/H1>/);
     assert.equal(lmx.match(/<Image /g).length, 1);
     assert.match(lmx, /<Image src="https:\/\/images.example\/banner.png" [^>]*width="600" \/>$/);
     assert.equal(lmx.match(/<ListItem /g).length, issue.highlights.length);
