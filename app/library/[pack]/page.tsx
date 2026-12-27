@@ -6,6 +6,7 @@ import CodeBlock from "@/components/code-block";
 import GardenIllustration from "@/components/garden-illustration";
 import IntentLink from "@/components/intent-link";
 import JsonLd from "@/components/json-ld";
+import NewsletterSignup from "@/components/newsletter-signup";
 import { SponsorSlot } from "@/components/sponsor-pill";
 import LibrarySessionPage from "@/components/library-session-page";
 import LibraryShapeDock from "@/components/library-shape-dock";
@@ -191,6 +192,7 @@ export function UserAvatar({ name }: { name: string }) {
         <PackShelf packId={pack.id} />
       </div>
 
+      <NewsletterSignup source="Pack" />
       <div className="wf-lib-pack-garden">
         <GardenIllustration source="/library-kitchen-garden.svg" viewBox="0 0 600 154" plants={CROPS} foreground="runners-and-snail" />
       </div>

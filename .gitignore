@@ -13,3 +13,4 @@ next-env.d.ts
 .cloudflare/
 .wrangler/
 .dev.vars*
+/content/archive.generated.json

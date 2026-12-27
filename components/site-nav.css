@@ -554,23 +554,17 @@ html[data-nav-menu-open="true"] body { overflow: hidden; }
 .wf-nav[data-menu-open="true"] .wf-nav-star-hint {
   opacity: 0; visibility: hidden;
 }
-@media (max-width: 680px) {
+@media (max-width: 720px) {
   .wf-nav-github-mark, .wf-nav-github-sep { display: none; }
-}
-@media (max-width: 640px) {
   .wf-nav { --nav-height: 56px; }
   .wf-nav-inner, .wf-nav[data-home="true"] .wf-nav-inner {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
   }
-  .wf-nav-brand-area, .wf-nav-links, .wf-nav-actions { flex-shrink: 0; }
+  .wf-nav-brand-area, .wf-nav-actions { flex-shrink: 0; }
   .wf-nav-brand-area { gap: 8px; }
   .wf-nav-logo { width: 25px; height: 25px; }
-  .wf-nav-wordmark { font-size: 1.125rem; }
-  .wf-nav-links { gap: 2px; }
-  .wf-nav-tab { height: 32px; padding: 0 11px; border-radius: 9px; font-size: 0.84375rem; }
   .wf-nav-actions { gap: 6px; }
-  .wf-nav-github { height: 32px; padding: 0 10px 1px 9px; }
   .wf-nav-github-star-group { gap: 4px; }
   .wf-nav-github-star-wrap, .wf-nav-github-star { width: 13px; height: 13px; }
   .wf-nav-github-value { font-size: 0.78125rem; }
@@ -578,9 +572,6 @@ html[data-nav-menu-open="true"] body { overflow: hidden; }
   .wf-nav-star-hint { top: calc(100% + 4px); right: calc(50% - 9.66px); gap: 3px; }
   .wf-nav-star-hint-text { font-size: 1.125rem; }
   .wf-nav-star-hint-arrow { width: 42px; height: 34px; }
-  .wf-nav-theme { width: 32px; height: 32px; border-radius: 9px; }
-}
-@media (max-width: 560px) {
   .wf-nav-links, .wf-nav-actions .wf-nav-theme { display: none; }
   .wf-nav-menu-toggle { display: inline-grid; }
   .wf-nav-mobile-panel { display: block; }
@@ -588,7 +579,7 @@ html[data-nav-menu-open="true"] body { overflow: hidden; }
   .wf-nav-github { height: 34px; padding: 0 10.5px 1px 9.5px; }
   .wf-nav-menu-toggle { width: 34px; height: 34px; border-radius: 10px; }
 }
-@media (max-width: 560px) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 720px) and (prefers-reduced-motion: no-preference) {
   .wf-nav[data-home="true"] .wf-nav-logo {
     animation: wf-logo-hop-mobile var(--logo-intro) ease-in-out;
   }

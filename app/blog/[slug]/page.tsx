@@ -9,6 +9,7 @@ import IntentLink from "@/components/intent-link";
 import InteractiveAvatarZone from "@/components/interactive-avatar-zone";
 import JsonLd from "@/components/json-ld";
 import LinkArrow from "@/components/link-arrow";
+import NewsletterSignup from "@/components/newsletter-signup";
 import { LIBRARY_PACKS } from "@/lib/avatar-packs";
 import { BLOG_POSTS, findBlogPost, type BlogPost } from "@/lib/blog-posts";
 import { buildBreadcrumbJsonLd, buildPageMetadata, DEFAULT_OG_IMAGE } from "@/lib/seo";
@@ -193,6 +194,7 @@ export default async function BlogPostPage(props: BlogPageProps) {
           </section>
         </div>
       </article>
+      <NewsletterSignup source="Blog" />
     </main>
   );
 }

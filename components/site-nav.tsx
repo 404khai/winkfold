@@ -17,6 +17,7 @@ const STAR_CACHE_TTL_MS = 10 * 60 * 1000;
 const NAV_ITEMS = [
   { href: "/library", label: "Library" },
   { href: "/docs", label: "Docs" },
+  { href: "/updates", label: "Updates" },
   { href: "/sponsor", label: "Sponsor" },
 ] as const;
 const MOBILE_NAV_ITEMS = [
@@ -699,7 +700,7 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
       const target = e.target;
       if (target instanceof Node && !navRef.current?.contains(target)) setMenuOpenPath(null);
     };
-    const desktopMedia = window.matchMedia("(min-width: 561px)");
+    const desktopMedia = window.matchMedia("(min-width: 721px)");
     const handleMediaChange = (e: MediaQueryListEvent) => { if (e.matches) setMenuOpenPath(null); };
     document.documentElement.dataset.navMenuOpen = "true";
     window.addEventListener("keydown", handleKeyDown);
