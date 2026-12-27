@@ -326,7 +326,7 @@ export function createPhysicsSimulation(
           const still = stillUrl(prop.piece);
           if (current !== still) prop.img.src = still;
         }
-        prop.element.style.visibility = "";
+        prop.element.hidden = false;
         if (!motion.matches) prop.img.animate([{ opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1 }], { duration: 140, easing: "ease-out" });
       }
       const shouldMove = !sleeping || drag?.prop === prop;
@@ -492,6 +492,7 @@ export function createPhysicsSimulation(
       const p = props[i];
       p.impactAnimation?.cancel();
       if (p.spawned || p.fill) { clearPropTimers(p); p.element.remove(); }
+      else p.element.hidden = false;
     }
   };
 
@@ -926,8 +927,7 @@ export function createPhysicsSimulation(
       });
     }
     for (const prop of props) {
-      prop.pendingReveal = deferReveal;
-      prop.element.style.visibility = prop.pendingReveal ? "hidden" : "";
+      prop.element.hidden = prop.pendingReveal = deferReveal;
     }
 
     if (!drop && (isMobile || extraCount > 0)) {
