@@ -1,12 +1,14 @@
 @import "./intro.css";
 
-/* Reserve the layout only where this tab differs from the server's preview. */
-.wf-docs:has(> script[data-restore]) :is(
+/* Reserve the layout only where this tab differs from the server's preview.
+   The script leads <main>; a sibling selector avoids :has() restyling every card when the drawer mounts. */
+.wf-docs > script[data-restore] ~ * :is(
   .wf-docs-try-input, .wf-lineup, .wf-docs-try > .wf-code-tray,
   :is([aria-labelledby="usage"], [aria-labelledby="server-api"], .wf-docs-prop) > :is(.wf-code-tray, .wf-docs-preview, .wf-docs-preview-row)
 ) { visibility: hidden; }
-.wf-docs:has(> script[data-restore="display"]) :is(.wf-lib-card-stage, a[download]) { visibility: hidden; }
-.wf-docs:has(> script[data-restore="display"]) .wf-lib-shape-dock-wrap { display: none; }
+.wf-docs > script[data-restore="display"] ~ * :is(.wf-lib-card-stage, a[download]) { visibility: hidden; }
+.wf-docs > script[data-restore="display"] ~ .wf-lib-shape-dock-wrap,
+.wf-docs > script[data-restore="display"] ~ * .wf-lib-shape-dock-wrap { display: none; }
 .wf-docs-wildflowers {
   display: block; width: 100%; height: auto; margin-top: clamp(28px, 4vw, 40px); overflow: hidden;
   pointer-events: all;
