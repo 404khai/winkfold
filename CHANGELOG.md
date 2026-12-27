@@ -18,6 +18,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Interactive `AvatarGroup` and pack-specific `*AvatarGroup` components (including `BlocksAvatarGroup`) now respect `embedStyles={false}` and emit zero `<style>` tags during SSR and after hydration.
 
+## [2.8.1] - 2026-12-27
+
+### Fixed
+- Petals avatars render faster with smaller embedded textures. Circle, squircle and square frames now reuse a single painted background petal while keeping the foreground lines and animated highlights separate.
+
 ## [2.8.0] - 2026-12-27
 
 ### Added
