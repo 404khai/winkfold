@@ -1,13 +1,20 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import type { ComponentType } from "react";
+import {
+  useContext, useEffect, useRef, useState, type ComponentType, type MouseEvent,
+} from "react";
 import type { AvatarPack } from "@winkfold/avatars/core";
-import IntentLink from "@/components/intent-link";
-import { LIBRARY_PACKS } from "@/lib/avatar-packs";
+import InteractiveAvatarZone from "@/components/interactive-avatar-zone";
 import { DownloadIcon } from "@/components/icons";
 import { buildZipHref } from "@/lib/avatar-api";
-import { useLibraryDisplaySession } from "@/lib/library-session";
+import {
+  packGridSsrKey,
+  readReusablePackGridSsr,
+  syncPackGridDownloadHrefs,
+  syncPackGridDownloadLink,
+} from "@/lib/pack-grid-client";
+import { InitialLibrarySession, useLibraryDisplaySession } from "@/lib/library-session";
+import { renderPackGridHtml } from "@/lib/pack-grid-ssr";
 import type { PackGridProps } from "./pack-grids/create-pack-grid";
 
 export function PackZipButton({
@@ -33,53 +40,151 @@ export function PackZipButton({
   );
 }
 
-// Each page shows one pack, so load only that pack's artwork.
-const PACK_GRIDS: Record<AvatarPack, ComponentType<PackGridProps>> = {
-  doodles: dynamic(() => import("./pack-grids/doodles")),
-  blocks: dynamic(() => import("./pack-grids/blocks")),
-  profiles: dynamic(() => import("./pack-grids/profiles")),
-  bloom: dynamic(() => import("./pack-grids/bloom")),
-  stamps: dynamic(() => import("./pack-grids/stamps")),
-  pixels: dynamic(() => import("./pack-grids/pixels")),
-  blots: dynamic(() => import("./pack-grids/blots")),
-  bauhaus: dynamic(() => import("./pack-grids/bauhaus")),
-  planets: dynamic(() => import("./pack-grids/planets")),
-  petals: dynamic(() => import("./pack-grids/petals")),
+// Each page shows one pack; load its artwork chunk only if the user changes shape or palette.
+const PACK_GRID_LOADERS: Record<AvatarPack, () => Promise<{ default: ComponentType<PackGridProps> }>> = {
+  doodles: () => import("./pack-grids/doodles"),
+  blocks: () => import("./pack-grids/blocks"),
+  profiles: () => import("./pack-grids/profiles"),
+  bloom: () => import("./pack-grids/bloom"),
+  stamps: () => import("./pack-grids/stamps"),
+  pixels: () => import("./pack-grids/pixels"),
+  blots: () => import("./pack-grids/blots"),
+  bauhaus: () => import("./pack-grids/bauhaus"),
+  planets: () => import("./pack-grids/planets"),
+  petals: () => import("./pack-grids/petals"),
+};
+
+const PACK_STYLE_LOADERS: Record<AvatarPack, () => Promise<unknown>> = {
+  doodles: () => import("@winkfold/avatars/styles/doodles.css"),
+  blocks: () => import("@winkfold/avatars/styles/blocks.css"),
+  profiles: () => import("@winkfold/avatars/styles/profiles.css"),
+  bloom: () => import("@winkfold/avatars/styles/bloom.css"),
+  stamps: () => import("@winkfold/avatars/styles/stamps.css"),
+  pixels: () => import("@winkfold/avatars/styles/pixels.css"),
+  blots: () => import("@winkfold/avatars/styles/blots.css"),
+  bauhaus: () => import("@winkfold/avatars/styles/bauhaus.css"),
+  planets: () => import("@winkfold/avatars/styles/planets.css"),
+  petals: () => import("@winkfold/avatars/styles/petals.css"),
 };
 
 export function PackCharacterGrid(props: PackGridProps) {
-  const Grid = PACK_GRIDS[props.packId];
-  return <Grid {...props} />;
-}
+  const initial = useContext(InitialLibrarySession);
+  const { selectedShape, selectedPalette, palette } = useLibraryDisplaySession();
+  const matchesInitial = selectedShape === initial.shape && palette === initial.palette;
+  const ssrKey = packGridSsrKey(props.packId, props.sponsor);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [loaded, setLoaded] = useState<{ packId: AvatarPack; Grid: ComponentType<PackGridProps> } | null>(null);
+  const [loadErrorKey, setLoadErrorKey] = useState<string | null>(null);
+  const [styleErrorPack, setStyleErrorPack] = useState<AvatarPack | null>(null);
+  const loadAttemptKey = `${props.packId}:${selectedShape}:${palette}`;
+  const ClientGrid = loaded && loaded.packId === props.packId ? loaded.Grid : null;
+  if (loadErrorKey && loadErrorKey !== loadAttemptKey) setLoadErrorKey(null);
+  const showLoadError = loadErrorKey === loadAttemptKey || styleErrorPack === props.packId;
 
-export function PackShelf({ packId }: { packId: AvatarPack }) {
-  return (
-    <nav className="wf-lib-pack-nav" aria-label="Avatar packs">
-      <ul className="wf-lib-pack-shelf">
-        {LIBRARY_PACKS.map((candidate) => {
-          const active = candidate.id === packId;
-          return (
-            <li key={candidate.id} className="wf-lib-pack-shelf-item">
-              <IntentLink
-                href={`/library/${candidate.id}`}
-                className="wf-lib-pack-shelf-link"
-                aria-current={active ? "page" : undefined}
-              >
-                <span className="wf-lib-pack-shelf-label-wrap">
-                  <span className="wf-lib-pack-shelf-label">{candidate.label}</span>
-                  {active && (
-                    <span className="wf-lib-pack-shelf-underline" aria-hidden="true">
-                      <svg viewBox="0 0 48 7" preserveAspectRatio="none">
-                        <path fill="currentColor" d="M1 1.5C14 4.3 32 3.8 46.4.6c1.4-.3 1.9 1.2.6 1.9C35 8 12 8.5.6 3.2c-1.1-.5-.8-2 .4-1.7Z" />
-                      </svg>
-                    </span>
-                  )}
-                </span>
-              </IntentLink>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
+  const [ssrState] = useState<{ key: string; html: string } | null>(() => {
+    if (renderPackGridHtml) {
+      return {
+        key: ssrKey,
+        html: renderPackGridHtml({
+          packId: props.packId,
+          packLabel: props.packLabel,
+          firstIndex: props.firstIndex,
+          shape: initial.shape,
+          palette: initial.palette,
+          sponsor: props.sponsor,
+        }),
+      };
+    }
+    if (typeof document !== "undefined") {
+      return readReusablePackGridSsr(document.getElementById("wf-pack-grid-root"), ssrKey);
+    }
+    return null;
+  });
+
+  const activeSsrHtml = ssrState?.key === ssrKey ? ssrState.html : null;
+  const needsClientGrid = !matchesInitial || activeSsrHtml === null;
+
+  useEffect(() => {
+    let cancelled = false;
+    const raf = window.requestAnimationFrame(() => {
+      void PACK_STYLE_LOADERS[props.packId]().catch(() => {
+        if (!cancelled) setStyleErrorPack(props.packId);
+      });
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(raf);
+    };
+  }, [props.packId]);
+
+  useEffect(() => {
+    if (ClientGrid || activeSsrHtml === null) return;
+    const root = rootRef.current;
+    if (!root) return;
+    syncPackGridDownloadHrefs(root, selectedShape, selectedPalette);
+  }, [ClientGrid, activeSsrHtml, selectedShape, selectedPalette]);
+
+  useEffect(() => {
+    if (!needsClientGrid || ClientGrid) return;
+    let cancelled = false;
+    void PACK_GRID_LOADERS[props.packId]()
+      .then((mod) => {
+        if (!cancelled) setLoaded({ packId: props.packId, Grid: mod.default });
+      })
+      .catch(() => {
+        if (!cancelled) setLoadErrorKey(loadAttemptKey);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [needsClientGrid, ClientGrid, props.packId, selectedShape, palette, loadAttemptKey]);
+
+  function syncPendingDownloadHref(event: MouseEvent<HTMLDivElement>) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const link = target.closest<HTMLAnchorElement>("a.wf-lib-mini-link[href]");
+    if (!link) return;
+    syncPackGridDownloadLink(link, selectedShape, selectedPalette);
+  }
+
+  const loadErrorUi = showLoadError ? (
+    <div className="wf-lib-grid-error" role="alert">
+      <p className="wf-docs-lead">Couldn’t finish loading this pack.</p>
+      <button
+        type="button"
+        className="wf-docs-link"
+        onClick={() => window.location.reload()}
+      >
+        Retry
+      </button>
+    </div>
+  ) : null;
+
+  if (ClientGrid) {
+    return (
+      <>
+        {loadErrorUi}
+        <ClientGrid {...props} />
+      </>
+    );
+  }
+  if (activeSsrHtml !== null) {
+    return (
+      <>
+        {loadErrorUi}
+        <InteractiveAvatarZone>
+          <div
+            ref={rootRef}
+            id="wf-pack-grid-root"
+            data-pack={props.packId}
+            data-ssr-key={ssrKey}
+            onClickCapture={syncPendingDownloadHref}
+            dangerouslySetInnerHTML={{ __html: activeSsrHtml }}
+          />
+        </InteractiveAvatarZone>
+      </>
+    );
+  }
+  if (loadErrorUi) return loadErrorUi;
+  return null;
 }
