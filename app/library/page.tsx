@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import catalog from "@winkfold/avatars/catalog";
+import type { AvatarPack } from "@winkfold/avatars/art";
 import JsonLd from "@/components/json-ld";
 import LibraryShowcase from "@/components/library-showcase";
 import LibrarySessionPage from "@/components/library-session-page";
+import SignupFaces from "@/components/signup-faces";
 import DeferredAvatarStyles from "@/components/deferred-avatar-styles";
 import { PACKS, LIBRARY_PACKS } from "@/lib/avatar-packs";
 import { getInitialLibrarySession } from "@/lib/library-session-server";
@@ -33,6 +35,7 @@ const PACK_COUNTS = catalog.reduce<Record<string, number>>((acc, item) => {
   acc[item.pack] = (acc[item.pack] ?? 0) + 1;
   return acc;
 }, {});
+const gridItems = catalog.map(({ id, slug, name, pack }, index) => ({ id, slug, name, pack: pack as AvatarPack, index }));
 
 const LIBRARY_JSON_LD = {
   "@context": "https://schema.org",
@@ -72,7 +75,13 @@ export default async function LibraryPage({ searchParams }: PageProps<"/library"
     <LibrarySessionPage className="wf-docs wf-lib-page" {...session}>
       <JsonLd data={LIBRARY_JSON_LD} />
       <DeferredAvatarStyles />
-      <LibraryShowcase titleSponsor={titleSponsor} packSponsors={packSponsors} />
+      <LibraryShowcase
+        titleSponsor={titleSponsor}
+        packSponsors={packSponsors}
+        gridItems={gridItems}
+        initialDisplay={{ shape: session.initial.shape, palette: session.initial.palette }}
+        signupFaces={<SignupFaces />}
+      />
     </LibrarySessionPage>
   );
 }
