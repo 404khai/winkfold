@@ -167,10 +167,12 @@ export function resetPointerTracking(el: SVGSVGElement, pack: string): void {
 const FNV_PRIME = 16777619;
 
 function hashPart(input: string, hash: number): number {
-  for (let i = 0; i < input.length; i++) {
-    hash ^= input.charCodeAt(i);
-    hash = Math.imul(hash, FNV_PRIME);
+  let i = 0;
+  for (; i + 1 < input.length; i += 2) {
+    hash = Math.imul(hash ^ input.charCodeAt(i), FNV_PRIME);
+    hash = Math.imul(hash ^ input.charCodeAt(i + 1), FNV_PRIME);
   }
+  if (i < input.length) hash = Math.imul(hash ^ input.charCodeAt(i), FNV_PRIME);
   return hash >>> 0;
 }
 
@@ -515,8 +517,12 @@ function squirclePathD(x: number, y: number, w: number, h: number): string {
   return d + "Z";
 }
 
-const squirclePathEl = (x: number, y: number, w: number, h: number, fill?: string) =>
-  `<path d="${squirclePathD(x, y, w, h)}"${fill ? ` fill="${fill}"` : ""}/>`;
+const squirclePaths: Record<string, string> = {};
+const squirclePathEl = (x: number, y: number, w: number, h: number, fill?: string) => {
+  const key = `${x},${y},${w},${h}`;
+  const d = squirclePaths[key] ??= squirclePathD(x, y, w, h);
+  return `<path d="${d}"${fill ? ` fill="${fill}"` : ""}/>`;
+};
 
 function buildStampBoxPath(isSmall: boolean): string {
   const bxr = isSmall ? 7.8 : 6.4;
@@ -536,17 +542,14 @@ function buildStampSquirclePath(small: boolean): string {
   return o.slice(0, 81) + right + `${bite(88, small ? 127 : 127.2, 127.9)}L${bite(64, 128, 128)}L${bite(40, 127.9, small ? 127 : 127.2)}` + left + o.slice(132);
 }
 
-// 128x128 superellipse paths with bottom perforations seated on the exact curve.
-const STAMP_PATHS: Record<`${AvatarShape}${"" | "24"}`, string> = {
-  auto: buildStampAutoPath(false),
-  auto24: buildStampAutoPath(true),
-  circle: buildStampCirclePath(false),
-  circle24: buildStampCirclePath(true),
-  squircle: buildStampSquirclePath(false),
-  squircle24: buildStampSquirclePath(true),
-  square: buildStampBoxPath(false),
-  square24: buildStampBoxPath(true),
-};
+const stampPaths: Record<string, string> = {};
+function stampPath(shape: AvatarShape, small: boolean): string {
+  const key = `${shape}${small ? "24" : ""}`;
+  return stampPaths[key] ??= shape === "auto" ? buildStampAutoPath(small)
+    : shape === "circle" ? buildStampCirclePath(small)
+    : shape === "squircle" ? buildStampSquirclePath(small)
+    : buildStampBoxPath(small);
+}
 
 // Only the last full-size print per stamp is retained, even with custom palettes.
 const stampHalftones = new WeakMap<CompiledAvatar, { color: string; shape: AvatarShape; markup: string }>();
@@ -826,8 +829,7 @@ export function buildAvatarSvg(
     rimFill = rim ? `fill="${rim}"` : 'fill="#000000" opacity="0.36"';
   } else if (item.pack === "stamps") {
     const isStampSmall = typeof options.size === "number" && options.size <= 28;
-    const pathKey = `${shape}${isStampSmall ? "24" : ""}` as `${AvatarShape}${"" | "24"}`;
-    clipShape = `<path id="${uniqueToken}-s" d="${STAMP_PATHS[pathKey]}"/>`;
+    clipShape = `<path id="${uniqueToken}-s" d="${stampPath(shape, isStampSmall)}"/>`;
     if (season) {
       stampContour = `<use href="#${uniqueToken}-s" fill="none" stroke="#222248" stroke-opacity="0.25" stroke-width="${isStampSmall ? 3 : 1.6}"/>`;
     } else {
