@@ -72,7 +72,7 @@ In Next.js Server Components, pass preset names like \`colors="vivid"\`. The roo
 - \`interactive?: boolean\` (default \`false\`): Cursor eye-tracking, reactions, tilt, and keyboard focus.
 - \`reaction?: "delight" | "curious" | "sleepy" | null\` & \`onReaction\`: Controlled reactions for \`profiles\`.
 - \`src?: string | null\`, \`alt\`, \`imgProps\`, \`onImageError\`: Photo-with-fallback to deterministic SVG.
-- \`background?: string\`: Backdrop color.
+- \`background?: string\`: Backdrop color. For Bauhaus and Orcs in \`circle\`, \`squircle\` or \`square\`, it recolors the second tone instead: the skin-edged lines on an orc. Tuft, Ruk, Boggit, Hexa and Nib have no such lines.
 - \`title?: boolean | string\`: Accessible \`<title>\`.
 - \`embedStyles?: boolean | "inline"\` (default \`true\`): \`true\` deduplicates in \`<head>\`, \`"inline"\` embeds per SVG, \`false\` emits zero \`<style>\` tags.
 - \`nonce?: string\`: CSP nonce applied to injected \`<style>\` tags.
