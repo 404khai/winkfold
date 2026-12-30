@@ -90,4 +90,5 @@ export type {
   BauhausAvatarId,
   PlanetAvatarId,
   PetalAvatarId,
+  OrcAvatarId,
 };

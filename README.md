@@ -128,7 +128,7 @@ import { OrcsAvatar } from "@winkfold/avatars/orcs";
 <OrcsAvatar avatar="orcs/krag" shape="squircle" size={64} motion="auto" interactive />
 ```
 
-Use `variant="orcs"` for a seeded choice or `/api/avatar?avatar=orcs/stew&shape=circle` for a URL. Orcs ignore `season`. Pass `colors` to change the skin. `background` recolors the lines in a shape, or adds a circle behind the loose head.
+Use `variant="orcs"` for a seeded choice or `/api/avatar?avatar=orcs/stew&shape=circle` for a URL. Orcs ignore `season`. Pass `colors` to change the skin. `background` recolors the skin-edged lines in a shape, or adds a circle behind the loose head. Tuft, Ruk, Boggit, Hexa and Nib have no such lines, so in a shape it does not change them.
 
 ## Petals
 

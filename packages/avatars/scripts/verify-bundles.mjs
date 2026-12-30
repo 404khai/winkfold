@@ -85,7 +85,7 @@ const renderAvatar = (component, variant = "") => `
 const planetTexturesKiB = 60;
 // Petal, stamen and loose petal textures, drawn lines and shape layouts for each of the 12 flowers.
 const flowerTexturesKiB = 280;
-// Vector drawings and motion for the 24 orcs.
+// Room added for the 24 orcs. The limits below already had slack for the rest of their art and motion.
 const orcArtKiB = 5;
 await checkBundle("", ["default"], 112 + planetTexturesKiB + flowerTexturesKiB + orcArtKiB, renderAvatar("Avatar", 'variant: "blocks"'));
 for (const [pack, maxKiB] of Object.entries(packBudgetsKiB)) {

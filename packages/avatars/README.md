@@ -26,7 +26,7 @@ Drop-in animated, interactive, deterministic SVG avatars for React, React Server
 - **Zero runtime dependencies** - pure inline SVG, works in Next.js App Router (RSC + SSR), Vite, Remix, Astro, Vue, Svelte, plain HTML, and Node/Edge.
 - **Drop-in `boring-avatars` API** - `name`, `size`, `variant`, `colors`, `square`, `title`, plus `shape`, `motion`, `interactive`, `reaction`, and `src` photo-with-fallback.
 - **239 handcrafted avatars** - **Doodles** (20), **Blocks** (26), **Profiles** (32), **Bloom** (8), **Stamps** (16), **Pixels** (16), **Blots** (20), **Bauhaus** (25), **Planets** (20), **Petals** (12), **Fruits** (20), and **Orcs** (24). Bloom uses hand-painted gradients; Stamps uses perforated paper silhouettes with contrast-safe ink; Pixels uses crisp-edge pixel art. Blots uses minimal ink faces with individual expression loops.
-- **Interactive micro-delight & keyboard a11y** - cursor eye-tracking on `blocks` and `stamps`, ink-press click beats on `stamps`, click/hover/keyboard reactions (`delight`, `curious`, `sleepy`) on `profiles`, playful face tilt on `doodles`, `bloom`, `pixels`, `blots`, `bauhaus`.
+- **Interactive micro-delight & keyboard a11y** - cursor eye-tracking on `blocks` and `stamps`, ink-press click beats on `stamps`, click/hover/keyboard reactions (`delight`, `curious`, `sleepy`) on `profiles`, playful face tilt on `doodles`, `bloom`, `pixels`, `blots`, `bauhaus`, `orcs`, and a tusk flash when you click an orc.
 - **Tree-shakeable subpaths & first-class strict CSP** - import only `/blocks`, `/doodles`, `/profiles`, `/bloom`, `/stamps`, `/pixels`, `/blots`, `/bauhaus`, `/planets`, `/petals`, `/fruits`, `/orcs` (each with its own `*AvatarGroup`), `/server` (0 KB client JS), `/web`, `/styles.css`, or zero-React `/core`.
 
 ## Installation
@@ -132,7 +132,7 @@ import { OrcsAvatar } from "@winkfold/avatars/orcs";
 <OrcsAvatar avatar="orcs/krag" shape="squircle" size={64} motion="auto" interactive />
 ```
 
-Use `variant="orcs"` for a seeded choice or `/api/avatar?avatar=orcs/stew&shape=circle` for a URL. Orcs ignore `season`. Pass `colors` to change the skin. `background` recolors the lines in a shape, or adds a circle behind the loose head.
+Use `variant="orcs"` for a seeded choice or `/api/avatar?avatar=orcs/stew&shape=circle` for a URL. Orcs ignore `season`. Pass `colors` to change the skin. `background` recolors the skin-edged lines in a shape, or adds a circle behind the loose head. Tuft, Ruk, Boggit, Hexa and Nib have no such lines, so in a shape it does not change them.
 
 ## Petals
 

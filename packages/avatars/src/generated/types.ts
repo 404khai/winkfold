@@ -15,7 +15,6 @@ export interface CompiledAvatar {
   readonly viewBox: string;
   readonly defaultBg: string;
   readonly defaultInk?: string;
-  /** Scenery behind an orc in a framed shape. */
   readonly blobPath?: string;
   readonly defaultClip?: string;
   readonly pixelHead?: readonly [number, number, number, number, number, number, number];
