@@ -81,6 +81,8 @@ if (cached) {
   process.exit(0);
 }
 
+const { default: sharp } = await import("sharp");
+
 // 1. Compile source SVGs into compact TypeScript data modules
 execFileSync(
   process.execPath,
@@ -141,7 +143,6 @@ contents.forEach((bytes, i) => artHash.update(filesToHash[i]).update(bytes));
 // Leave room for high-density displays and hover zoom on the 56px cards.
 // Keep the same moving layers, pivots, color filters and vector highlights.
 const { FRUITS_AVATARS } = await import("../packages/avatars/dist/fruits-server.js");
-const { default: sharp } = await import("sharp");
 const thumbnails = new Map();
 const previewScale = 144 / 200;
 const textureOutput = path.join(output, "fruit-textures");
