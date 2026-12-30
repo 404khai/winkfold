@@ -296,7 +296,7 @@ export default async function DocsPage() {
 
             <div className="wf-docs-prop" id="season">
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Season</h3><span className="wf-docs-prop-default">optional</span></div>
-              <p className="wf-docs-lead">Keep the same face all year. Pick a season to pin the artwork, or use <code>auto</code> to change it on March 1, June 1, September 1 and December 1 at midnight UTC. Omit <code>season</code> for the original. Planets ignore <code>season</code> and use <code>colors</code> for the clouds and rim. Petals and Fruits ignore <code>season</code> too.</p>
+              <p className="wf-docs-lead">Keep the same face all year. Pick a season to pin the artwork, or use <code>auto</code> to change it on March 1, June 1, September 1 and December 1 at midnight UTC. Omit <code>season</code> for the original. Planets ignore <code>season</code> and use <code>colors</code> for the clouds and rim. Petals, Fruits and Orcs ignore <code>season</code> too.</p>
               <SeasonExample />
             </div>
           </div>

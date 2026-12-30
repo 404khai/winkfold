@@ -221,7 +221,7 @@ export function resolveShape(shape?: AvatarShape, square?: boolean): AvatarShape
   return shape ?? (square === true ? "square" : square === false ? "circle" : "auto");
 }
 
-const usesTilt = (pack: AvatarPack) => pack === "pixels" || pack === "blots" || pack === "bauhaus";
+const usesTilt = (pack: AvatarPack) => pack === "pixels" || pack === "blots" || pack === "bauhaus" || pack === "orcs";
 
 interface PoolIndex {
   byId: Map<string, CompiledAvatar>;
@@ -231,7 +231,7 @@ interface PoolIndex {
 const poolIndexCache = new WeakMap<readonly CompiledAvatar[], PoolIndex>();
 
 /** Packs whose artwork stays the same all year. */
-export const isSeasonless = (pack: string): boolean => pack === "planets" || isPlant(pack);
+export const isSeasonless = (pack: string): boolean => pack === "planets" || pack === "orcs" || isPlant(pack);
 
 /** Petals and Fruits are painted without a backdrop and share their pointer and tap motion. */
 const isPlant = (pack: string): boolean => pack === "petals" || pack === "fruits";
@@ -338,7 +338,7 @@ export function resolveFromPool(
   if (season) item = seasonalArt(item, season, Boolean(paletteColor));
 
   let color = paletteColor ?? item.defaultBg;
-  let inkColor = isSeasonless(item.pack) ? paletteColor : item.defaultInk;
+  let inkColor = isSeasonless(item.pack) && !item.framedBody ? paletteColor : item.defaultInk;
   if (item.framedBody) {
     if (paletteColor || season) inkColor = silhouetteInk(color);
     if (shape !== "auto" && backdropColor) inkColor = backdropColor;
@@ -374,6 +374,7 @@ const PACK_BASE_RULES: Record<AvatarPack, string> = {
   blots: centeredParts,
   pixels: centeredParts,
   bauhaus: centeredParts,
+  orcs: centeredParts,
   planets: "",
   petals: "",
   fruits: "{R}{contain:layout style}",
@@ -425,6 +426,11 @@ const petalsInteractiveCss = (sel: string) => {
 };
 const PETALS_OPEN_KEYFRAMES = "@keyframes wf-petals-open{0%{transform:scale(1)}26%{transform:scale(.86) rotate(-16deg)}66%{transform:scale(1.03) rotate(4deg)}100%{transform:scale(1)}}";
 
+// A clicked orc widens its eyes and flashes its tusks.
+const orcsRoarCss = (sel: string) =>
+  `@media (prefers-reduced-motion:no-preference){${sel}[data-wf-interactive="true"][data-wf-pop="true"]:not([data-wf-motion="off"]) :is([data-part="tusks"],[data-part="eyes"]){animation:wf-orcs-roar 280ms}}` +
+  "@keyframes wf-orcs-roar{40%{transform:scale(1.15)}}";
+
 const cssCache = new WeakMap<CompiledAvatar, { slots: (string | undefined)[]; profileCss?: string }>();
 
 export function buildAvatarCss(
@@ -464,7 +470,7 @@ export function buildAvatarCss(
     else if (item.pack === "doodles" || item.pack === "bloom") parts.push(faceInteractiveCss(rootSel) + POP_KEYFRAME_FACE);
     else if (item.pack === "stamps") parts.push(stampsInteractiveCss(rootSel) + STAMP_PRESS_KEYFRAMES);
     else if (isPlant(item.pack)) parts.push(petalsInteractiveCss(rootSel) + PETALS_OPEN_KEYFRAMES);
-    else if (usesTilt(item.pack) && motion !== "off") parts.push(faceInteractiveCss(rootSel, true) + POP_KEYFRAME_BLOCKS);
+    else if (usesTilt(item.pack) && motion !== "off") parts.push(faceInteractiveCss(rootSel, true) + POP_KEYFRAME_BLOCKS + (item.pack === "orcs" ? orcsRoarCss(rootSel) : ""));
   }
 
   if (item.pack === "profiles" && (interactive || hasReaction) && profileReactionCss) {
@@ -781,6 +787,7 @@ export function buildAvatarStylesheet(
     for (const pack of ["petals", "fruits"] as const) {
       if (packs.has(pack)) parts.push(petalsInteractiveCss(`[data-wf-pack="${pack}"]`));
     }
+    if (packs.has("orcs")) parts.push(orcsRoarCss('[data-wf-pack="orcs"]'));
     if (packs.has("petals") || packs.has("fruits")) parts.push(PETALS_OPEN_KEYFRAMES);
     if (packs.has("stamps")) parts.push(stampsInteractiveCss('[data-wf-pack="stamps"]') + STAMP_PRESS_KEYFRAMES);
     if (packs.has("profiles") && options.profileReactionCss) {

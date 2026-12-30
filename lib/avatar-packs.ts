@@ -186,9 +186,24 @@ export const PACKS: readonly PackMeta[] = [
     seoTitle: "Fruits - Animated Fruit Slice Avatars",
     seoKeywords: ["fruit avatars", "animated fruit avatars", "fruit slice profile pictures", "faceless avatars"],
   },
+  {
+    id: "orcs",
+    label: "Orcs",
+    unit: "orcs",
+    sampleId: "orcs/grub",
+    component: "OrcsAvatar",
+    groupComponent: "OrcsAvatarGroup",
+    bundleSize: "~26.2 KiB gz",
+    shortSummary: "Twenty-four tusked characters with big jaws and bigger moods.",
+    description: "Krag roars, Snorl snores in his helmet and Stew runs the kitchen. Every orc has its own jaw, tusks and idle habit. Leave the head loose, or pick a shape and the skin fills it. There is no backdrop either way.",
+    interaction: "Chewing jaws, cursor tilt and a tusk flash on click",
+    bestFor: "Games, guilds, communities and team chat",
+    seoTitle: "Orcs - Animated SVG Orc Avatars",
+    seoKeywords: ["orc avatars", "fantasy avatars", "game profile pictures", "animated monster avatars"],
+  },
 ];
 
-const LIBRARY_RANK = ["fruits", "petals", "planets", "bauhaus", "blots", "doodles", "profiles", "bloom", "blocks", "pixels", "stamps"] as const;
+const LIBRARY_RANK = ["orcs", "fruits", "petals", "planets", "bauhaus", "blots", "doodles", "profiles", "bloom", "blocks", "pixels", "stamps"] as const;
 
 export const LIBRARY_PACKS: readonly PackMeta[] = [
   ...LIBRARY_RANK.map((id) => {

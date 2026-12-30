@@ -8,6 +8,7 @@ import {
   BAUHAUS_AVATARS,
   PLANETS_AVATARS,
   PETALS_AVATARS,
+  ORCS_AVATARS,
   DOODLES_AVATARS,
   PIXELS_AVATARS,
   PROFILES_AVATARS,
@@ -38,6 +39,7 @@ const SHARED_PACK_POOLS: Record<Exclude<ZipPackParam, "all" | "fruits">, readonl
   bauhaus: BAUHAUS_AVATARS,
   planets: PLANETS_AVATARS,
   petals: PETALS_AVATARS,
+  orcs: ORCS_AVATARS,
 };
 
 async function getPackItems(pack: ZipPackParam): Promise<readonly CompiledAvatar[]> {

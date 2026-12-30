@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="orcs-nib" data-skin="#C5DA62" data-edge="#689E44" data-frame="translate(-2.5 -7.75) scale(1.05)">
+  <title>Nib</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="orcs-nib"] [data-part="dummy"] { transform-box:fill-box; transform-origin:center; animation:orcs-nib-dummy 4.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-nib-dummy { 0%,14%,58%,100%{transform:none}20%,32%,44%{transform:scale(.88)}26%,38%,50%{transform:scale(1.05)} }
+      [data-avatar="orcs-nib"] [data-part="curl"] { transform-box:fill-box; transform-origin:50% 100%; animation:orcs-nib-curl 4.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-nib-curl { 0%,18%,50%,100%{transform:none}26%{transform:rotate(12deg)}38%{transform:rotate(-12deg)} }
+      [data-avatar="orcs-nib"] [data-part="gaze"] { transform-box:fill-box; transform-origin:center; animation:orcs-nib-gaze 4.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-nib-gaze { 0%,58%,88%,100%{transform:none}66%,78%{transform:translate(-3px,-5px)} }
+      [data-avatar="orcs-nib"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:orcs-nib-eyes 4.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-nib-eyes { 0%,10%,14.5%,60%,64.5%,100%{transform:none}12%,62%{transform:scaleY(.08)} }
+      [data-avatar="orcs-nib"] [data-part="ear"] { transform-box:fill-box; transform-origin:0% 90%; animation:orcs-nib-ear 4.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-nib-ear { 0%,81%,93%,100%{transform:none}84%{transform:rotate(-13deg)}87%{transform:rotate(7deg)}90%{transform:rotate(-4deg)} }
+    }
+  </style>
+  <defs><path id="wf-orcs-nib-1" d="M84 52C91 50 96 45 99 38C103 54 98 68 84 72Z"/><path id="wf-orcs-nib-2" d="M50 20C78 20 91 38 91 60C91 82 76 95 50 95C24 95 9 82 9 60C9 38 22 20 50 20Z"/><path id="wf-orcs-nib-3" d="M39 74H61C70 74 70 86 61 86H39C30 86 30 74 39 74Z"/></defs>
+  <g transform="translate(6 6.5) scale(0.88)">
+    <g data-part="body">
+      <g data-part="curl"><path d="M50 24C47 12 54 4 61 8C66 12 60 18 56 14" fill="none" stroke="#18161B" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></g><g data-edge="head" transform="translate(.6 1.6)" fill="#689E44" stroke="#689E44" stroke-width="4.6" stroke-linejoin="round"><g data-part="ear"><use href="#wf-orcs-nib-1"/></g><g transform="translate(100 0) scale(-1 1)"><g data-part="ear"><use href="#wf-orcs-nib-1"/></g></g><use href="#wf-orcs-nib-2"/></g><g fill="#C5DA62"><g data-part="ear"><use href="#wf-orcs-nib-1"/></g><g transform="translate(100 0) scale(-1 1)"><g data-part="ear"><use href="#wf-orcs-nib-1"/></g></g><use href="#wf-orcs-nib-2"/></g>
+      <g data-part="face"><g data-part="eyes"><ellipse cx="33" cy="53" rx="15" ry="16" fill="#FFFFFF"/><ellipse cx="67" cy="53" rx="15" ry="16" fill="#FFFFFF"/><g data-part="gaze"><circle cx="36" cy="55" r="9.5" fill="#18161B"/><circle cx="64" cy="55" r="9.5" fill="#18161B"/></g></g></g>
+      <g data-part="dummy"><path d="M40.5 84A9.5 9.5 0 1 0 59.5 84" fill="none" stroke="#FF8A0F" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(.6 1.6)" fill="#A6103F" stroke="#A6103F" stroke-width="4.6" stroke-linejoin="round"><use href="#wf-orcs-nib-3"/></g><g fill="#F7334A"><use href="#wf-orcs-nib-3"/></g></g>
+    </g>
+  </g>
+</svg>

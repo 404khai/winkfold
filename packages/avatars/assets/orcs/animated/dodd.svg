@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="orcs-dodd" data-skin="#3F8CFF" data-edge="#1B4DB8" data-frame="translate(-7.2 -4.91) scale(1.144)">
+  <title>Dodd</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="orcs-dodd"] [data-part="jaw"] { transform-box:fill-box; transform-origin:50% 100%; animation:orcs-dodd-jaw 5.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-dodd-jaw { 0%,26%,68%,100%{transform:none}34%,50%{transform:scale(1.02,1.07)}42%,58%{transform:scale(.99,.96)} }
+      [data-avatar="orcs-dodd"] [data-part="gaze"] { transform-box:fill-box; transform-origin:center; animation:orcs-dodd-gaze 5.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-dodd-gaze { 0%,5%,25%,100%{transform:none}10%,20%{transform:translateX(-3px)} }
+      [data-avatar="orcs-dodd"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:orcs-dodd-eyes 5.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-dodd-eyes { 0%,20%,24.5%,78%,82.5%,100%{transform:none}22%,80%{transform:scaleY(.08)} }
+      [data-avatar="orcs-dodd"] [data-part="ear"] { transform-box:fill-box; transform-origin:0% 90%; animation:orcs-dodd-ear 5.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-dodd-ear { 0%,79%,91%,100%{transform:none}82%{transform:rotate(-13deg)}85%{transform:rotate(7deg)}88%{transform:rotate(-4deg)} }
+    }
+  </style>
+  <defs><path id="wf-orcs-dodd-1" d="M60 28C70 24 76 16 79 4C87 20 85 44 68 58Z"/><path id="wf-orcs-dodd-2" d="M50 6C63 6 70 14 70 28C70 50 70 60 50 60C30 60 30 50 30 28C30 14 37 6 50 6Z"/><path id="wf-orcs-dodd-3" d="M26 52.9C26 41.6 24.9 33.2 21 26.7Q19 25 17.3 27.2C10.6 32.7 8.9 42.8 12 52.9Z"/><path id="wf-orcs-dodd-4" d="M74 52.9C74 41.6 75.1 33.2 79 26.7Q81 25 82.7 27.2C89.4 32.7 91.1 42.8 88 52.9Z"/><path id="wf-orcs-dodd-5" d="M50 50C66 50 70 44 80 44C98 44 99 58 98 72C97 92 78 96 50 96C22 96 3 92 2 72C1 58 2 44 20 44C30 44 34 50 50 50Z"/></defs>
+  <g transform="translate(6 6.5) scale(0.88)">
+    <g data-part="body">
+      <g data-edge="head" transform="translate(.6 1.6)" fill="#1B4DB8" stroke="#1B4DB8" stroke-width="4.6" stroke-linejoin="round"><g data-part="ear"><use href="#wf-orcs-dodd-1"/></g><g transform="translate(100 0) scale(-1 1)"><g data-part="ear"><use href="#wf-orcs-dodd-1"/></g></g><use href="#wf-orcs-dodd-2"/></g><g fill="#3F8CFF"><g data-part="ear"><use href="#wf-orcs-dodd-1"/></g><g transform="translate(100 0) scale(-1 1)"><g data-part="ear"><use href="#wf-orcs-dodd-1"/></g></g><use href="#wf-orcs-dodd-2"/></g>
+      <g data-part="face"><g data-part="eyes"><ellipse cx="42" cy="29" rx="8" ry="8.5" fill="#FFFFFF"/><ellipse cx="58" cy="29" rx="8" ry="8.5" fill="#FFFFFF"/><g data-part="gaze"><circle cx="44" cy="31" r="4" fill="#18161B"/><circle cx="56" cy="31" r="4" fill="#18161B"/></g><clipPath id="wf-orcs-dodd-lids"><ellipse cx="42" cy="29" rx="9.2" ry="9.7"/><ellipse cx="58" cy="29" rx="9.2" ry="9.7"/></clipPath><g clip-path="url(#wf-orcs-dodd-lids)"><path d="M32.8 19.3H67.2L67.2 28.2L50 33L32.8 28.2Z" fill="#3F8CFF"/></g></g></g>
+      <g data-part="jaw"><g data-part="tusks"><g transform="translate(.6 1.6)" fill="#1B4DB8" stroke="#1B4DB8" stroke-width="4.6" stroke-linejoin="round"><use href="#wf-orcs-dodd-3"/><use href="#wf-orcs-dodd-4"/></g><g fill="#FFF3D6"><use href="#wf-orcs-dodd-3"/><use href="#wf-orcs-dodd-4"/></g></g><g data-edge="jaw" transform="translate(.5 .9)" fill="#1B4DB8" stroke="#1B4DB8" stroke-width="6" stroke-linejoin="round"><use href="#wf-orcs-dodd-5"/></g><g fill="#3F8CFF"><use href="#wf-orcs-dodd-5"/></g></g>
+    </g>
+  </g>
+</svg>

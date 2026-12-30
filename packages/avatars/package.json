@@ -130,6 +130,10 @@
       "types": "./dist/petals.d.ts",
       "import": "./dist/petals.js"
     },
+    "./orcs": {
+      "types": "./dist/orcs.d.ts",
+      "import": "./dist/orcs.js"
+    },
     "./fruits": {
       "types": "./dist/fruits.d.ts",
       "import": "./dist/fruits.js"

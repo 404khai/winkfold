@@ -247,7 +247,7 @@ const requiredPaths = [
   "dist/bloom.d.ts",
   "dist/stamps.js",
   "dist/stamps.d.ts",
-  ...["blots", "bauhaus", "planets", "petals", "fruits"].flatMap(pack => [
+  ...["blots", "bauhaus", "planets", "petals", "fruits", "orcs"].flatMap(pack => [
     `dist/${pack}.js`, `dist/${pack}.d.ts`, `dist/styles/${pack}.css`,
   ]),
   "dist/fruits-server.js",

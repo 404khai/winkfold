@@ -11,7 +11,7 @@ import "./pack-lineup.css";
 // Empty space below and above each pack's native silhouettes, as a percentage of the artwork.
 // Dropping each pack by its own space keeps the whole row on the field instead of hovering over it.
 const NATIVE_SPACE: Record<SharedPack, readonly [feet: number, head: number]> = {
-  petals: [1, 1], planets: [0, 0], bauhaus: [11, 6], blots: [0, 0], doodles: [9, 7],
+  petals: [1, 1], orcs: [6, 5], planets: [0, 0], bauhaus: [11, 6], blots: [0, 0], doodles: [9, 7],
   profiles: [12, 7], bloom: [15, 6], blocks: [0, 0], pixels: [10, 4], stamps: [3, 3],
 };
 

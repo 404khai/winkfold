@@ -4,6 +4,7 @@ import {
   BAUHAUS_AVATARS,
   PLANETS_AVATARS,
   PETALS_AVATARS,
+  ORCS_AVATARS,
 } from "./generated/index.js";
 import {
   buildAvatarCss, buildAvatarStylesheet as buildStylesheetFromPool, buildAvatarSvg, hashSeed,
@@ -21,6 +22,7 @@ export type {
   BauhausAvatarId,
   PlanetAvatarId,
   PetalAvatarId,
+  OrcAvatarId,
   FruitAvatarId,
 } from "./generated/types.js";
 export type { AvatarBaseOptions, AvatarStylesheetOptions, BuiltAvatarSvg, PaletteName, RenderAvatarSvgOptions, ResolvedAvatar };
@@ -29,6 +31,7 @@ export {
   BAUHAUS_AVATARS,
   PLANETS_AVATARS,
   PETALS_AVATARS,
+  ORCS_AVATARS,
   PROFILES_BASE_RULES, PROFILES_REACTION_CSS, STAMPS_AVATARS, buildAvatarCss, buildAvatarSvg, hashSeed,
   normalizeColor, pickContrastInk, pickStampInk, relativeLuminance, renderSvgFromPool, resolveFromPool,
   resolvePalette, resolveShape, serializeBuiltSvg, tintColor, toSvgDataUri,

@@ -3,6 +3,7 @@ import {
   BAUHAUS_ART,
   PLANETS_ART,
   PETALS_ART,
+  ORCS_ART,
 } from "./generated/art-index.js";
 import {
   REACTION_CYCLE, REACTION_DURATIONS_MS, applyPointerTracking, buildAvatarSvg, escapeXml,
@@ -21,6 +22,7 @@ export {
   BAUHAUS_ART,
   PLANETS_ART,
   PETALS_ART,
+  ORCS_ART,
   PALETTES, REACTION_CYCLE, REACTION_DURATIONS_MS, applyPointerTracking, buildAvatarSvg, escapeXml,
   resetPointerTracking, resolveFromPool, resolveShape, resolveSvgA11yProps,
 };

@@ -21,6 +21,7 @@ const artworkLoaders: Record<Exclude<AvatarPack, "fruits">, () => Promise<readon
   bauhaus: () => import("@/packages/avatars/dist/seasons/bauhaus.js").then(mod => mod.BAUHAUS_ART),
   planets: () => import("@/packages/avatars/dist/generated/planets-art.js").then(mod => mod.PLANETS_ART),
   petals: () => import("@/packages/avatars/dist/generated/petals-art.js").then(mod => mod.PETALS_ART),
+  orcs: () => import("@/packages/avatars/dist/generated/orcs-art.js").then(mod => mod.ORCS_ART),
 };
 
 const artworkPromises = new Map<string, Promise<GridArtwork>>();

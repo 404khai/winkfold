@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="orcs-mogga" data-skin="#52B95F" data-edge="#1E7443" data-frame="translate(-7.2 -0.34) scale(1.144)">
+  <title>Mogga</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="orcs-mogga"] [data-part="body"] { transform-box:fill-box; transform-origin:50% 100%; animation:orcs-mogga-body 5s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-mogga-body { 0%,22%,64%,100%{transform:none}30%,46%{transform:translateY(2px) rotate(-3deg)}38%,54%{transform:translateY(2px) rotate(3deg)} }
+      [data-avatar="orcs-mogga"] [data-part="ring"] { transform-box:fill-box; transform-origin:50% 0%; animation:orcs-mogga-ring 5s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-mogga-ring { 0%,24%,64%,100%{transform:none}30%,46%{transform:rotate(20deg)}38%,54%{transform:rotate(-20deg)} }
+      [data-avatar="orcs-mogga"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:orcs-mogga-eyes 5s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-mogga-eyes { 0%,10%,14.5%,78%,82.5%,100%{transform:none}12%,80%{transform:scaleY(.08)} }
+    }
+  </style>
+  <defs><path id="wf-orcs-mogga-1" d="M66 34C82 32 88 20 82 2C102 14 102 46 74 50Z"/><path id="wf-orcs-mogga-2" d="M34 34C18 32 12 20 18 2C-2 14 -2 46 26 50Z"/><path id="wf-orcs-mogga-3" d="M50 18C70 18 82 30 82 50C82 70 82 88 50 88C18 88 18 70 18 50C18 30 30 18 50 18Z"/><path id="wf-orcs-mogga-4" d="M30 77.5C30 67.7 29 60.3 25.7 54.6Q24 53.2 22.6 55C16.8 59.9 15.4 68.7 18 77.5Z"/><path id="wf-orcs-mogga-5" d="M70 77.5C70 67.7 71 60.3 74.3 54.6Q76 53.2 77.4 55C83.2 59.9 84.6 68.7 82 77.5Z"/><path id="wf-orcs-mogga-6" d="M50 74C66 74 74 66 82 66C92 66 95 74 94 80C92 94 74 97 50 97C26 97 8 94 6 80C5 74 8 66 18 66C26 66 34 74 50 74Z"/></defs>
+  <g transform="translate(6 6.5) scale(0.88)">
+    <g data-part="body">
+      <g data-part="horns"><g transform="translate(.6 1.6)" fill="#D9A95B" stroke="#D9A95B" stroke-width="4.6" stroke-linejoin="round"><use href="#wf-orcs-mogga-1"/><use href="#wf-orcs-mogga-2"/></g><g fill="#FFF3D6"><use href="#wf-orcs-mogga-1"/><use href="#wf-orcs-mogga-2"/></g></g><g data-edge="head" transform="translate(.6 1.6)" fill="#1E7443" stroke="#1E7443" stroke-width="4.6" stroke-linejoin="round"><use href="#wf-orcs-mogga-3"/></g><g fill="#52B95F"><use href="#wf-orcs-mogga-3"/></g>
+      <g data-part="face"><g data-part="eyes"><ellipse cx="39" cy="46" rx="11" ry="12" fill="#FFFFFF"/><ellipse cx="61" cy="46" rx="11" ry="12" fill="#FFFFFF"/><g data-part="gaze"><circle cx="42" cy="49" r="5.5" fill="#18161B"/><circle cx="58" cy="49" r="5.5" fill="#18161B"/></g><clipPath id="wf-orcs-mogga-lids"><ellipse cx="39" cy="46" rx="12.2" ry="13.2"/><ellipse cx="61" cy="46" rx="12.2" ry="13.2"/></clipPath><g clip-path="url(#wf-orcs-mogga-lids)"><path d="M26.8 32.8H73.2L73.2 42.6L50 50L26.8 42.6Z" fill="#52B95F"/></g></g></g>
+      <g data-part="jaw"><g data-part="tusks"><g transform="translate(.6 1.6)" fill="#1E7443" stroke="#1E7443" stroke-width="4.6" stroke-linejoin="round"><use href="#wf-orcs-mogga-4"/><use href="#wf-orcs-mogga-5"/></g><g fill="#FFF3D6"><use href="#wf-orcs-mogga-4"/><use href="#wf-orcs-mogga-5"/></g></g><g data-edge="jaw" transform="translate(.5 .9)" fill="#1E7443" stroke="#1E7443" stroke-width="6" stroke-linejoin="round"><use href="#wf-orcs-mogga-6"/></g><g fill="#52B95F"><use href="#wf-orcs-mogga-6"/></g></g><g data-part="ring"><path d="M44 66A7.5 7.5 0 1 0 56 66" fill="none" stroke="#FFD633" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+    </g>
+  </g>
+</svg>
