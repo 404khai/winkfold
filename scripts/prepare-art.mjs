@@ -5,7 +5,6 @@ import { availableParallelism } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
-import sharp from "sharp";
 import { desktopFillLimit, heroLineup, mobileFillLimit } from "../lib/hero-lineup.js";
 import { audiencePages } from "../lib/audience-pages.js";
 import { splitPetalLayers } from "../packages/avatars/scripts/petals/ink.mjs";
@@ -142,6 +141,7 @@ contents.forEach((bytes, i) => artHash.update(filesToHash[i]).update(bytes));
 // Leave room for high-density displays and hover zoom on the 56px cards.
 // Keep the same moving layers, pivots, color filters and vector highlights.
 const { FRUITS_AVATARS } = await import("../packages/avatars/dist/fruits-server.js");
+const { default: sharp } = await import("sharp");
 const thumbnails = new Map();
 const previewScale = 144 / 200;
 const textureOutput = path.join(output, "fruit-textures");
