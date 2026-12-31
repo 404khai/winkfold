@@ -18,6 +18,7 @@ import { hasSponsorProduct } from "@/lib/sponsor-placements";
 import { getInitialLibrarySession } from "@/lib/library-session-server";
 import { getLiveSponsors } from "@/lib/sponsor-store";
 import { isSponsorActive } from "@/lib/title-sponsor";
+import "../pack-docs.css";
 import "../pack-detail.css";
 
 export const revalidate = 300;
