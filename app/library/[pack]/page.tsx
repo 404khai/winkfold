@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import catalog from "@winkfold/avatars/catalog";
 import ServerCodeBlock from "@/components/server-code-block";
-import GardenIllustration from "@/components/garden-illustration";
 import IntentLink from "@/components/intent-link";
 import JsonLd from "@/components/json-ld";
+import PoppyField from "@/components/poppy-field";
 import { SponsorSlot } from "@/components/sponsor-pill";
 import LibrarySessionPage from "@/components/library-session-page";
 import LibraryShapeDock from "@/components/library-shape-dock";
+import PackShelfTrack from "@/components/pack-shelf-track";
 import { PackCharacterGrid, PackZipButton } from "@/components/pack-library-view";
 import { packageName, packageVersion } from "@/lib/avatar-package";
 import { LIBRARY_PACKS, PACKS, avatarAnchorId, findAvatarPack } from "@/lib/avatar-packs";
@@ -45,13 +46,6 @@ export async function generateMetadata({
   });
 }
 
-const CROPS = [
-  { id: "climbing-peas", x: 61, y: 62, rootX: 61 }, { id: "pea-pods", x: 136, y: 91, rootX: 123 },
-  { id: "alpine-strawberries", x: 232, y: 104, rootX: 220 }, { id: "strawberry-runner", x: 316, y: 115, rootX: 295 },
-  { id: "young-carrot", x: 410, y: 119, rootX: 420 }, { id: "tall-carrot", x: 496, y: 81, rootX: 487 },
-  { id: "little-carrot", x: 558, y: 122, rootX: 552 },
-];
-
 function PackArrow({ direction }: { direction: "left" | "right" }) {
   return (
     <svg
@@ -77,7 +71,7 @@ function PackArrow({ direction }: { direction: "left" | "right" }) {
 function PackShelf({ packId }: { packId: string }) {
   return (
     <nav className="wf-lib-pack-nav" aria-label="Avatar packs">
-      <ul className="wf-lib-pack-shelf">
+      <PackShelfTrack>
         {LIBRARY_PACKS.map((candidate) => {
           const active = candidate.id === packId;
           return (
@@ -101,7 +95,7 @@ function PackShelf({ packId }: { packId: string }) {
             </li>
           );
         })}
-      </ul>
+      </PackShelfTrack>
     </nav>
   );
 }
@@ -231,7 +225,7 @@ export function UserAvatar({ name }: { name: string }) {
       </div>
 
       <div className="wf-lib-pack-garden">
-        <GardenIllustration source="/library-kitchen-garden.svg" viewBox="0 0 600 154" plants={CROPS} foreground="runners-and-snail" />
+        <PoppyField />
       </div>
       <LibraryShapeDock activePackId={pack.id} packSponsors={packSponsors} />
     </LibrarySessionPage>

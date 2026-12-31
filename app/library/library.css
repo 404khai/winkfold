@@ -25,10 +25,17 @@ body:has(.wf-lib-pack-page) { display: flex; flex-direction: column; min-height:
 }
 html.dark .wf-lib-pack-nav { --pack-gold: #ffd46b; }
 .wf-lib-pack-shelf {
-  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 16px;
-  margin: 0; padding: 0 0 4px; list-style: none;
+  --fade-start: 0px; --fade-end: 0px;
+  display: flex; align-items: baseline; gap: 28px;
+  margin: 0 -6px; padding: 2px 6px 6px; list-style: none;
+  overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
 }
-.wf-lib-pack-shelf-item { min-width: 0; }
+.wf-lib-pack-shelf::-webkit-scrollbar { display: none; }
+.wf-lib-pack-shelf[data-fade-start="true"] { --fade-start: 40px; }
+.wf-lib-pack-shelf[data-fade-end="true"] { --fade-end: 40px; }
+.wf-lib-pack-shelf-item { flex: none; }
 .wf-lib-pack-shelf-link {
   display: inline-flex; align-items: center; padding: 4px 0; border-radius: 6px;
   color: var(--muted-ink); font-family: var(--font-display); text-decoration: none;
@@ -48,10 +55,9 @@ html.dark .wf-lib-pack-nav { --pack-gold: #ffd46b; }
 .wf-lib-pack-shelf-underline svg { display: block; width: 100%; height: 100%; }
 .wf-lib-pack-shelf-link[aria-current="page"] { color: var(--ink); }
 .wf-lib-pack-shelf-link[aria-current="page"] .wf-lib-pack-shelf-label { font-weight: 700; }
-.wf-lib-pack-garden { margin-top: auto; padding-top: clamp(28px, 4vw, 40px); }
-.wf-lib-pack-garden .wf-docs-wildflowers { margin-top: 0; }
+.wf-lib-pack-garden { margin-top: auto; }
 @media (max-width: 600px) {
-  .wf-lib-pack-shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 8px; }
+  .wf-lib-pack-shelf { gap: 22px; }
 }
 @media (hover: hover) and (pointer: fine) {
   .wf-lib-pack-back:hover, .wf-lib-pack-shelf-link:hover {
@@ -213,7 +219,7 @@ html.dark .wf-lib-roll::before { background: radial-gradient(ellipse, #000, tran
 }
 /* The dock spans a narrow screen, so the bed grows above it. */
 @media (max-width: 899px) {
-  .wf-lib-page { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
+  .wf-lib-page, .wf-lib-pack-page { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
 }
 .wf-lib-mini-link {
   padding: 0; border: 0; background: transparent; color: var(--muted-ink); font-family: var(--font-display);
