@@ -271,7 +271,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
                       aria-label={`${pack.label} pack, sponsored by ${active.name}`}
                     >
                       <span className="wf-sponsor-slot-brand">
-                        {active.logo && <img {...getImageProps({ src: active.logo, alt: "", width: 22, height: 22, unoptimized: active.logo.startsWith("/api/"), className: "wf-sponsor-slot-brand-mark" }).props} />}
+                        {active.logo && <img {...getImageProps({ src: active.logo, alt: "", width: 22, height: 22, unoptimized: active.logo.startsWith("/api/"), className: "wf-sponsor-slot-brand-mark" }).props} alt="" />}
                         <span>{active.name}</span>
                         <LinkArrow className="wf-sponsor-slot-arrow" />
                       </span>

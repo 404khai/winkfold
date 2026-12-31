@@ -87,7 +87,7 @@ export default function WallOfFame() {
               aria-label={`${entry.name} (@${entry.handle}) on X: ${entry.quote}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img {...getImageProps({ src: entry.avatar, alt: "", width: 34, height: 34, className: "wf-fame-avatar" }).props} />
+              <img {...getImageProps({ src: entry.avatar, alt: "", width: 34, height: 34, className: "wf-fame-avatar" }).props} alt="" />
               <span className="wf-fame-body">
                 <span className="wf-fame-head">
                   <span className="wf-fame-name">{entry.name}</span>
