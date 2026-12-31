@@ -1,4 +1,4 @@
-@import "./intro.css";
+@import "./content.css";
 
 /* Reserve the layout only where this tab differs from the server's preview.
    The script leads <main>; a sibling selector avoids :has() restyling every card when the drawer mounts. */
@@ -29,11 +29,6 @@ html.dark .wf-docs-wildflowers { --flower-stem: #75ae91; --flower-leaf: #4a9a75;
   }
 }
 .wf-docs-title-group { display: grid; gap: 6px; }
-.wf-docs-subtitle-row {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted-ink);
-  font-family: var(--font-display); font-size: 0.84375rem; line-height: 1.4;
-}
-.wf-docs-subtitle-sep { opacity: 0.4; }
 .wf-docs-intro-sponsor { display: flex; align-items: center; width: 100%; padding-top: 4px; }
 .wf-docs-ask-icon {
   display: inline-block; position: relative; width: 1.25em; height: 1.25em; vertical-align: -0.28em; color: var(--ink);
@@ -58,25 +53,6 @@ html.dark .wf-docs-wildflowers { --flower-stem: #75ae91; --flower-leaf: #4a9a75;
   font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace; font-size: 0.8125em;
   font-weight: 500;
 }
-.wf-docs-sections {
-  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 52px; margin-top: 48px;
-}
-.wf-docs-section { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 14px; }
-/* FAQ and import rows extend 12px past each edge. Keep their corners and focus rings visible. */
-@supports (overflow-clip-margin: 24px) and (contain-intrinsic-size: auto 320px) {
-  /* A fragment jump needs real section heights before smooth scrolling starts. */
-  .wf-docs:not(.wf-lib-page):not(.wf-sponsor) .wf-docs-sections:not(:has(:target)) > .wf-docs-section:nth-of-type(n+4):not(:has(.wf-docs-preview-group)) {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 320px;
-    overflow-clip-margin: 24px;
-  }
-}
-.wf-docs-section-header { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 5px; }
-.wf-docs-section-title {
-  margin: 0; color: var(--ink); font-family: var(--font-display); font-size: 1.125rem; font-weight: 680;
-  letter-spacing: -0.03em; line-height: 1.3;
-}
-.wf-docs-lead { margin: 0; color: var(--muted-ink); font-size: 0.875rem; line-height: 1.58; }
 .wf-docs-props { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 40px; }
 .wf-docs-prop { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 10px; }
 .wf-docs-prop-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
@@ -225,10 +201,9 @@ details[open] > .wf-docs-disclosure svg { transform: rotate(90deg); }
 }
 .wf-docs-bare-btn:active { transform: scale(0.97); transition-duration: 90ms; }
 .wf-docs-live-img { display: block; }
-.wf-docs-section-title, .wf-docs-guides { scroll-margin-top: 72px; }
 .wf-docs-guides {
   display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0;
-  color: var(--muted-ink); font-size: 0.8125rem; line-height: 1.6;
+  color: var(--muted-ink); font-size: 0.8125rem; line-height: 1.6; scroll-margin-top: 72px;
 }
 .wf-docs-try { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 14px; }
 /* The packs stand on this line. The page color below it hides their feet. */
