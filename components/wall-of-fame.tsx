@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import LinkArrow from "@/components/link-arrow";
 import { wallOfFame } from "@/lib/wall-of-fame";
 import "./wall-of-fame.css";
@@ -86,7 +86,8 @@ export default function WallOfFame() {
               className="wf-fame-item"
               aria-label={`${entry.name} (@${entry.handle}) on X: ${entry.quote}`}
             >
-              <Image src={entry.avatar} alt="" width={34} height={34} className="wf-fame-avatar" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img {...getImageProps({ src: entry.avatar, alt: "", width: 34, height: 34, className: "wf-fame-avatar" }).props} />
               <span className="wf-fame-body">
                 <span className="wf-fame-head">
                   <span className="wf-fame-name">{entry.name}</span>
