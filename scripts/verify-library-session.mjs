@@ -1107,7 +1107,7 @@ try {
       const colors = JSON.parse(code.match(/colors=\{(\[.*?\])\}/)?.[1] ?? "null");
       assert.equal(new Set(colors).size, 6, "The snippet must work without new npm preset names");
       const expected = resolveAvatar({ avatar: "bloom/chuckle", name: "Chuckle", colors }).color;
-      assert.equal(await featureSession.evalJson(bloomFill), expected);
+      await featureSession.waitFor(`${bloomFill} === ${JSON.stringify(expected)}`, `${preset} Bloom preview fill ${expected}`);
       const svgUrl = await featureSession.evalJson(`${bloomCard}.querySelector("a[download]").href`);
       assert.equal(new URL(svgUrl).searchParams.get("palette"), preset);
       const svg = await fetch(svgUrl);

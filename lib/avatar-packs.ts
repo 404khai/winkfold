@@ -203,7 +203,7 @@ export const PACKS: readonly PackMeta[] = [
   },
 ];
 
-const LIBRARY_RANK = ["orcs", "fruits", "petals", "planets", "bauhaus", "blots", "doodles", "profiles", "bloom", "blocks", "pixels", "stamps"] as const;
+const LIBRARY_RANK = ["fruits", "petals", "planets", "bauhaus", "blots", "orcs", "doodles", "profiles", "bloom", "blocks", "pixels", "stamps"] as const;
 
 export const LIBRARY_PACKS: readonly PackMeta[] = [
   ...LIBRARY_RANK.map((id) => {
