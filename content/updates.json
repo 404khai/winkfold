@@ -1,5 +1,25 @@
 [
   {
+    "slug": "orcs",
+    "date": "2026-12-31",
+    "title": "Meet Orcs, 24 tusked characters in motion",
+    "summary": "Krag roars, Snorl snores in his helmet and Stew runs the kitchen. Each of the 24 orcs has its own idle habit.",
+    "highlights": [
+      "Leave the head loose on a transparent background, or fill a circle, square or squircle with its skin.",
+      "Click for a tusk flash, or import the whole clan from @winkfold/avatars/orcs."
+    ],
+    "avatars": [
+      "orcs/krag",
+      "orcs/snorl",
+      "orcs/stew"
+    ],
+    "href": "/library/orcs",
+    "cta": "Explore Orcs",
+    "version": "2.10.0",
+    "newsletter": true,
+    "kind": "pack"
+  },
+  {
     "slug": "fruits",
     "date": "2026-12-30",
     "title": "Meet Fruits, 20 painted slices in motion",

@@ -1933,5 +1933,221 @@
     "still": "/art/fruits/still/starfruit.svg",
     "slug": "starfruit",
     "defaultBg": "#EBC83F"
+  },
+  {
+    "id": "orcs/grub",
+    "pack": "orcs",
+    "name": "Grub",
+    "src": "/art/orcs/animated/grub.svg",
+    "still": "/art/orcs/still/grub.svg",
+    "slug": "grub",
+    "defaultBg": "#C5DA62"
+  },
+  {
+    "id": "orcs/krag",
+    "pack": "orcs",
+    "name": "Krag",
+    "src": "/art/orcs/animated/krag.svg",
+    "still": "/art/orcs/still/krag.svg",
+    "slug": "krag",
+    "defaultBg": "#FF6519"
+  },
+  {
+    "id": "orcs/ogg",
+    "pack": "orcs",
+    "name": "Ogg",
+    "src": "/art/orcs/animated/ogg.svg",
+    "still": "/art/orcs/still/ogg.svg",
+    "slug": "ogg",
+    "defaultBg": "#3F8CFF"
+  },
+  {
+    "id": "orcs/thudd",
+    "pack": "orcs",
+    "name": "Thudd",
+    "src": "/art/orcs/animated/thudd.svg",
+    "still": "/art/orcs/still/thudd.svg",
+    "slug": "thudd",
+    "defaultBg": "#52B95F"
+  },
+  {
+    "id": "orcs/tuft",
+    "pack": "orcs",
+    "name": "Tuft",
+    "src": "/art/orcs/animated/tuft.svg",
+    "still": "/art/orcs/still/tuft.svg",
+    "slug": "tuft",
+    "defaultBg": "#9A86F5"
+  },
+  {
+    "id": "orcs/snik",
+    "pack": "orcs",
+    "name": "Snik",
+    "src": "/art/orcs/animated/snik.svg",
+    "still": "/art/orcs/still/snik.svg",
+    "slug": "snik",
+    "defaultBg": "#FFD633"
+  },
+  {
+    "id": "orcs/gorm",
+    "pack": "orcs",
+    "name": "Gorm",
+    "src": "/art/orcs/animated/gorm.svg",
+    "still": "/art/orcs/still/gorm.svg",
+    "slug": "gorm",
+    "defaultBg": "#2CB5A0"
+  },
+  {
+    "id": "orcs/snorl",
+    "pack": "orcs",
+    "name": "Snorl",
+    "src": "/art/orcs/animated/snorl.svg",
+    "still": "/art/orcs/still/snorl.svg",
+    "slug": "snorl",
+    "defaultBg": "#A0CAD7"
+  },
+  {
+    "id": "orcs/nettle",
+    "pack": "orcs",
+    "name": "Nettle",
+    "src": "/art/orcs/animated/nettle.svg",
+    "still": "/art/orcs/still/nettle.svg",
+    "slug": "nettle",
+    "defaultBg": "#F698B7"
+  },
+  {
+    "id": "orcs/mogga",
+    "pack": "orcs",
+    "name": "Mogga",
+    "src": "/art/orcs/animated/mogga.svg",
+    "still": "/art/orcs/still/mogga.svg",
+    "slug": "mogga",
+    "defaultBg": "#52B95F"
+  },
+  {
+    "id": "orcs/vash",
+    "pack": "orcs",
+    "name": "Vash",
+    "src": "/art/orcs/animated/vash.svg",
+    "still": "/art/orcs/still/vash.svg",
+    "slug": "vash",
+    "defaultBg": "#FF6519"
+  },
+  {
+    "id": "orcs/moss",
+    "pack": "orcs",
+    "name": "Moss",
+    "src": "/art/orcs/animated/moss.svg",
+    "still": "/art/orcs/still/moss.svg",
+    "slug": "moss",
+    "defaultBg": "#C5DA62"
+  },
+  {
+    "id": "orcs/dodd",
+    "pack": "orcs",
+    "name": "Dodd",
+    "src": "/art/orcs/animated/dodd.svg",
+    "still": "/art/orcs/still/dodd.svg",
+    "slug": "dodd",
+    "defaultBg": "#3F8CFF"
+  },
+  {
+    "id": "orcs/ruk",
+    "pack": "orcs",
+    "name": "Ruk",
+    "src": "/art/orcs/animated/ruk.svg",
+    "still": "/art/orcs/still/ruk.svg",
+    "slug": "ruk",
+    "defaultBg": "#FFD633"
+  },
+  {
+    "id": "orcs/boggit",
+    "pack": "orcs",
+    "name": "Boggit",
+    "src": "/art/orcs/animated/boggit.svg",
+    "still": "/art/orcs/still/boggit.svg",
+    "slug": "boggit",
+    "defaultBg": "#A0CAD7"
+  },
+  {
+    "id": "orcs/dregg",
+    "pack": "orcs",
+    "name": "Dregg",
+    "src": "/art/orcs/animated/dregg.svg",
+    "still": "/art/orcs/still/dregg.svg",
+    "slug": "dregg",
+    "defaultBg": "#F698B7"
+  },
+  {
+    "id": "orcs/hexa",
+    "pack": "orcs",
+    "name": "Hexa",
+    "src": "/art/orcs/animated/hexa.svg",
+    "still": "/art/orcs/still/hexa.svg",
+    "slug": "hexa",
+    "defaultBg": "#9A86F5"
+  },
+  {
+    "id": "orcs/skab",
+    "pack": "orcs",
+    "name": "Skab",
+    "src": "/art/orcs/animated/skab.svg",
+    "still": "/art/orcs/still/skab.svg",
+    "slug": "skab",
+    "defaultBg": "#2CB5A0"
+  },
+  {
+    "id": "orcs/stew",
+    "pack": "orcs",
+    "name": "Stew",
+    "src": "/art/orcs/animated/stew.svg",
+    "still": "/art/orcs/still/stew.svg",
+    "slug": "stew",
+    "defaultBg": "#A0CAD7"
+  },
+  {
+    "id": "orcs/dubb",
+    "pack": "orcs",
+    "name": "Dubb",
+    "src": "/art/orcs/animated/dubb.svg",
+    "still": "/art/orcs/still/dubb.svg",
+    "slug": "dubb",
+    "defaultBg": "#F7334A"
+  },
+  {
+    "id": "orcs/hilda",
+    "pack": "orcs",
+    "name": "Hilda",
+    "src": "/art/orcs/animated/hilda.svg",
+    "still": "/art/orcs/still/hilda.svg",
+    "slug": "hilda",
+    "defaultBg": "#52B95F"
+  },
+  {
+    "id": "orcs/trig",
+    "pack": "orcs",
+    "name": "Trig",
+    "src": "/art/orcs/animated/trig.svg",
+    "still": "/art/orcs/still/trig.svg",
+    "slug": "trig",
+    "defaultBg": "#F698B7"
+  },
+  {
+    "id": "orcs/mopp",
+    "pack": "orcs",
+    "name": "Mopp",
+    "src": "/art/orcs/animated/mopp.svg",
+    "still": "/art/orcs/still/mopp.svg",
+    "slug": "mopp",
+    "defaultBg": "#2CB5A0"
+  },
+  {
+    "id": "orcs/nib",
+    "pack": "orcs",
+    "name": "Nib",
+    "src": "/art/orcs/animated/nib.svg",
+    "still": "/art/orcs/still/nib.svg",
+    "slug": "nib",
+    "defaultBg": "#C5DA62"
   }
 ]

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="orcs-stew" data-skin="#A0CAD7" data-edge="#4484AE" data-frame="translate(-2.5 -4.6) scale(1.05)">
+  <title>Stew</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="orcs-stew"] [data-part="moustache"] { transform-box:fill-box; transform-origin:center; animation:orcs-stew-moustache 5s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-stew-moustache { 0%,22%,64%,100%{transform:none}30%,46%{transform:rotate(-5deg)}38%,54%{transform:rotate(5deg)} }
+      [data-avatar="orcs-stew"] [data-part="hat"] { transform-box:fill-box; transform-origin:50% 100%; animation:orcs-stew-hat 5s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-stew-hat { 0%,26%,56%,100%{transform:none}34%{transform:scale(1.04,.88)}42%{transform:scale(.97,1.08)} }
+      [data-avatar="orcs-stew"] [data-part="gaze"] { transform-box:fill-box; transform-origin:center; animation:orcs-stew-gaze 5s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-stew-gaze { 0%,62%,92%,100%{transform:none}70%,84%{transform:translate(-5px,4px)} }
+      [data-avatar="orcs-stew"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:orcs-stew-eyes 5s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-stew-eyes { 0%,14%,18.5%,64%,68.5%,100%{transform:none}16%,66%{transform:scaleY(.08)} }
+    }
+  </style>
+  <defs><path id="wf-orcs-stew-1" d="M78 50C88 46 95 40 99 30C104 50 98 66 80 72Z"/><path id="wf-orcs-stew-2" d="M50 24C76 24 86 38 86 58C86 82 72 96 50 96C28 96 14 82 14 58C14 38 24 24 50 24Z"/><path id="wf-orcs-stew-3" d="M35 79.8C35 72.8 34.2 67.5 31.4 63.5Q30 62.4 28.8 63.8C24 67.2 22.8 73.5 25 79.8Z"/><path id="wf-orcs-stew-4" d="M65 79.8C65 72.8 65.8 67.5 68.6 63.5Q70 62.4 71.2 63.8C76 67.2 77.2 73.5 75 79.8Z"/><path id="wf-orcs-stew-5" d="M26 38V25C10 24 10 5 27 6C31 -4 44 -4 50 0C56 -4 69 -4 73 6C90 5 90 24 74 25V38Z"/></defs>
+  <g transform="translate(6 6.5) scale(0.88)">
+    <g data-part="body">
+      <g data-edge="head" transform="translate(.6 1.6)" fill="#4484AE" stroke="#4484AE" stroke-width="4.6" stroke-linejoin="round"><g data-part="ear"><use href="#wf-orcs-stew-1"/></g><g transform="translate(100 0) scale(-1 1)"><g data-part="ear"><use href="#wf-orcs-stew-1"/></g></g><use href="#wf-orcs-stew-2"/></g><g fill="#A0CAD7"><g data-part="ear"><use href="#wf-orcs-stew-1"/></g><g transform="translate(100 0) scale(-1 1)"><g data-part="ear"><use href="#wf-orcs-stew-1"/></g></g><use href="#wf-orcs-stew-2"/></g>
+      <g data-part="face"><g data-part="eyes"><ellipse cx="37" cy="53" rx="12" ry="12" fill="#FFFFFF"/><ellipse cx="62" cy="53" rx="12" ry="12" fill="#FFFFFF"/><g data-part="gaze"><circle cx="40" cy="51" r="6" fill="#18161B"/><circle cx="65" cy="51" r="6" fill="#18161B"/></g></g></g>
+      <g data-part="tusks"><g transform="translate(.6 1.6)" fill="#4484AE" stroke="#4484AE" stroke-width="4.6" stroke-linejoin="round"><use href="#wf-orcs-stew-3"/><use href="#wf-orcs-stew-4"/></g><g fill="#FFF3D6"><use href="#wf-orcs-stew-3"/><use href="#wf-orcs-stew-4"/></g></g><g data-part="moustache"><path d="M50 71C58 62 70 68 74 74C78 79 84 78 88 73C88 90 62 93 50 81C38 93 12 90 12 73C16 78 22 79 26 74C30 68 42 62 50 71Z" fill="#18161B"/></g><g data-part="hat"><g transform="translate(.6 1.6)" fill="#B9C2D0" stroke="#B9C2D0" stroke-width="4.6" stroke-linejoin="round"><use href="#wf-orcs-stew-5"/></g><g fill="#FFFFFF"><use href="#wf-orcs-stew-5"/></g></g>
+    </g>
+  </g>
+</svg>

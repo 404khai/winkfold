@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="orcs-vash" data-skin="#FF6519" data-edge="#CB321F" data-frame="translate(-5 -8.3) scale(1.1)">
+  <title>Vash</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="orcs-vash"] [data-part="patch"] { transform-box:fill-box; transform-origin:center; animation:orcs-vash-patch 5.2s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-vash-patch { 0%,32%,64%,100%{transform:none}40%,56%{transform:translateY(-5px) rotate(-3deg)} }
+      [data-avatar="orcs-vash"] [data-part="gaze"] { transform-box:fill-box; transform-origin:center; animation:orcs-vash-gaze 5.2s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-vash-gaze { 0%,6%,28%,100%{transform:none}12%,22%{transform:translateX(-6px)} }
+      [data-avatar="orcs-vash"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:orcs-vash-eyes 5.2s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-vash-eyes { 0%,24%,28.5%,80%,84.5%,100%{transform:none}26%,82%{transform:scaleY(.08)} }
+      [data-avatar="orcs-vash"] [data-part="ear"] { transform-box:fill-box; transform-origin:0% 90%; animation:orcs-vash-ear 5.2s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-vash-ear { 0%,69%,81%,100%{transform:none}72%{transform:rotate(-13deg)}75%{transform:rotate(7deg)}78%{transform:rotate(-4deg)} }
+    }
+  </style>
+  <defs><path id="wf-orcs-vash-1" d="M72 36C82 33 92 28 100 20C103 40 94 56 74 60Z"/><path id="wf-orcs-vash-2" d="M50 4C76 4 88 18 85 38C81 62 66 97 50 97C34 97 19 62 15 38C12 18 24 4 50 4Z"/><path id="wf-orcs-vash-3" d="M44.5 80.2C44.5 71.7 43.6 65.4 40.5 60.5Q39 59.3 37.7 60.9C32.4 65 31.1 72.6 33.5 80.2Z"/><path id="wf-orcs-vash-4" d="M55.5 80.2C55.5 71.7 56.4 65.4 59.5 60.5Q61 59.3 62.3 60.9C67.6 65 68.9 72.6 66.5 80.2Z"/></defs>
+  <g transform="translate(6 6.5) scale(0.88)">
+    <g data-part="body">
+      <g data-edge="head" transform="translate(.6 1.6)" fill="#CB321F" stroke="#CB321F" stroke-width="4.6" stroke-linejoin="round"><g data-part="ear"><use href="#wf-orcs-vash-1"/></g><g transform="translate(100 0) scale(-1 1)"><g data-part="ear"><use href="#wf-orcs-vash-1"/></g></g><use href="#wf-orcs-vash-2"/></g><g fill="#FF6519"><g data-part="ear"><use href="#wf-orcs-vash-1"/></g><g transform="translate(100 0) scale(-1 1)"><g data-part="ear"><use href="#wf-orcs-vash-1"/></g></g><use href="#wf-orcs-vash-2"/></g>
+      <g data-part="face"><g data-part="eyes"><ellipse cx="35" cy="40" rx="12" ry="12" fill="#FFFFFF"/><g data-part="gaze"><circle cx="39" cy="42" r="6" fill="#18161B"/></g><clipPath id="wf-orcs-vash-lids"><ellipse cx="35" cy="40" rx="13.2" ry="13.2"/></clipPath><g clip-path="url(#wf-orcs-vash-lids)"><path d="M21.8 26.8H48.2L48.2 35.6L21.8 30.4Z" fill="#FF6519"/></g></g><clipPath id="wf-orcs-vash-head"><use href="#wf-orcs-vash-2"/></clipPath><g clip-path="url(#wf-orcs-vash-head)"><g data-part="patch"><path d="M-10 22.5L110 33.5" fill="none" stroke="#18161B" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 30H82C83 48 76 56 66 56C56 56 49 48 50 30Z" fill="#18161B"/></g></g></g>
+      <clipPath id="wf-orcs-vash-lip"><path d="M31 71Q50 84 69 71L120 -20H-20Z"/></clipPath><g clip-path="url(#wf-orcs-vash-lip)"><g data-part="tusks"><g transform="translate(.6 1.6)" fill="#CB321F" stroke="#CB321F" stroke-width="4.6" stroke-linejoin="round"><use href="#wf-orcs-vash-3"/></g><g fill="#FFF3D6"><use href="#wf-orcs-vash-3"/></g><g transform="translate(.6 1.6)" fill="#CB321F" stroke="#CB321F" stroke-width="4.6" stroke-linejoin="round"><use href="#wf-orcs-vash-4"/></g><g fill="#FFD633"><use href="#wf-orcs-vash-4"/></g></g></g><path d="M31 71Q50 84 69 71" fill="none" stroke="#18161B" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

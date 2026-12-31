@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="orcs-snorl" data-skin="#A0CAD7" data-edge="#4484AE" data-frame="translate(-7.2 -0.34) scale(1.144)">
+  <title>Snorl</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="orcs-snorl"] [data-part="body"] { transform-box:fill-box; transform-origin:50% 100%; animation:orcs-snorl-body 5.2s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-snorl-body { 0%,0%,100%,100%{transform:none}45%{transform:scale(1.03,.97)} }
+      [data-avatar="orcs-snorl"] [data-part="helmet"] { transform-box:fill-box; transform-origin:center; animation:orcs-snorl-helmet 5.2s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-snorl-helmet { 0%,0%,100%,100%{transform:none}45%{transform:translateY(-2.5px)} }
+      [data-avatar="orcs-snorl"] [data-part="bubble"] { transform-box:fill-box; transform-origin:10% 10%; animation:orcs-snorl-bubble 5.2s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-snorl-bubble { 0%,100%{transform:scale(.3)}50%{transform:scale(1.15)} }
+    }
+  </style>
+  <defs><path id="wf-orcs-snorl-1" d="M78 52C88 48 95 42 99 34C103 52 96 66 80 72Z"/><path id="wf-orcs-snorl-2" d="M50 20C74 20 83 34 83 54C83 80 74 90 50 90C26 90 17 80 17 54C17 34 26 20 50 20Z"/><path id="wf-orcs-snorl-3" d="M28.5 81.2C28.5 72.7 27.6 66.4 24.5 61.5Q23 60.3 21.7 61.9C16.4 66 15.1 73.6 17.5 81.2Z"/><path id="wf-orcs-snorl-4" d="M71.5 81.2C71.5 72.7 72.4 66.4 75.5 61.5Q77 60.3 78.3 61.9C83.6 66 84.9 73.6 82.5 81.2Z"/><path id="wf-orcs-snorl-5" d="M50 77C64 77 74 73 82 72C92 71 94 76 93 82C91 94 74 97 50 97C26 97 9 94 7 82C6 76 8 71 18 72C26 73 36 77 50 77Z"/><path id="wf-orcs-snorl-6" d="M13 44C13 18 29 2 50 2C71 2 87 18 87 44Z"/><path id="wf-orcs-snorl-7" d="M6 40H94C97 40 97 48 94 48H6C3 48 3 40 6 40Z"/><path id="wf-orcs-snorl-8" d="M55.5 74a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0Z"/></defs>
+  <g transform="translate(6 6.5) scale(0.88)">
+    <g data-part="body">
+      <g data-edge="head" transform="translate(.6 1.6)" fill="#4484AE" stroke="#4484AE" stroke-width="4.6" stroke-linejoin="round"><g data-part="ear"><use href="#wf-orcs-snorl-1"/></g><g transform="translate(100 0) scale(-1 1)"><g data-part="ear"><use href="#wf-orcs-snorl-1"/></g></g><use href="#wf-orcs-snorl-2"/></g><g fill="#A0CAD7"><g data-part="ear"><use href="#wf-orcs-snorl-1"/></g><g transform="translate(100 0) scale(-1 1)"><g data-part="ear"><use href="#wf-orcs-snorl-1"/></g></g><use href="#wf-orcs-snorl-2"/></g>
+      <g data-part="face"><g data-part="eyes"><path d="M27 59Q36 67 45 59M55 59Q64 67 73 59" fill="none" stroke="#18161B" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+      <g data-part="jaw"><g data-part="tusks"><g transform="translate(.6 1.6)" fill="#4484AE" stroke="#4484AE" stroke-width="4.6" stroke-linejoin="round"><use href="#wf-orcs-snorl-3"/><use href="#wf-orcs-snorl-4"/></g><g fill="#FFF3D6"><use href="#wf-orcs-snorl-3"/><use href="#wf-orcs-snorl-4"/></g></g><g data-edge="jaw" transform="translate(.5 .9)" fill="#4484AE" stroke="#4484AE" stroke-width="6" stroke-linejoin="round"><use href="#wf-orcs-snorl-5"/></g><g fill="#A0CAD7"><use href="#wf-orcs-snorl-5"/></g></g><g data-part="helmet"><g transform="translate(.6 1.6)" fill="#A6103F" stroke="#A6103F" stroke-width="4.6" stroke-linejoin="round"><use href="#wf-orcs-snorl-6"/><use href="#wf-orcs-snorl-7"/></g><g fill="#F7334A"><use href="#wf-orcs-snorl-6"/><use href="#wf-orcs-snorl-7"/></g></g><g data-part="bubble"><g transform="translate(.6 1.6)" fill="#4484AE" stroke="#4484AE" stroke-width="4.6" stroke-linejoin="round"><use href="#wf-orcs-snorl-8"/></g><g fill="#FFFFFF"><use href="#wf-orcs-snorl-8"/></g></g>
+    </g>
+  </g>
+</svg>

@@ -7,6 +7,7 @@ import {
   BAUHAUS_AVATARS,
   PLANETS_AVATARS,
   PETALS_AVATARS,
+  ORCS_AVATARS,
 } from "../dist/core.js";
 import { FRUITS_AVATARS } from "../dist/fruits-server.js";
 
@@ -27,6 +28,7 @@ const bundles = [
   [path.join(stylesDir, "bauhaus.css"), BAUHAUS_AVATARS, false],
   [path.join(stylesDir, "planets.css"), PLANETS_AVATARS, false],
   [path.join(stylesDir, "petals.css"), PETALS_AVATARS, false],
+  [path.join(stylesDir, "orcs.css"), ORCS_AVATARS, false],
   [path.join(stylesDir, "fruits.css"), FRUITS_AVATARS, false],
 ];
 

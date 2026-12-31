@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="orcs-trig" data-skin="#F698B7" data-edge="#DF477D" data-frame="translate(-4 -8.32) scale(1.08)">
+  <title>Trig</title>
+  <defs><path id="wf-orcs-trig-1" d="M70 42C80 38 87 29 90 15C100 34 96 54 84 62Z"/><path id="wf-orcs-trig-2" d="M50 3C56 3 60 6 63 12L97 80C101 89 96 95 88 95H12C4 95 -1 89 3 80L37 12C40 6 44 3 50 3Z"/><path id="wf-orcs-trig-3" d="M37 87.3C37 78.3 36 71.7 32.7 66.6Q31 65.2 29.6 67C23.8 71.3 22.4 79.3 25 87.3Z"/><path id="wf-orcs-trig-4" d="M63 87.3C63 78.3 64 71.7 67.3 66.6Q69 65.2 70.4 67C76.2 71.3 77.6 79.3 75 87.3Z"/></defs>
+  <g transform="translate(6 6.5) scale(0.88)">
+    <g data-part="body">
+      <g data-edge="head" transform="translate(.6 1.6)" fill="#DF477D" stroke="#DF477D" stroke-width="4.6" stroke-linejoin="round"><g data-part="ear"><use href="#wf-orcs-trig-1"/></g><g transform="translate(100 0) scale(-1 1)"><g data-part="ear"><use href="#wf-orcs-trig-1"/></g></g><use href="#wf-orcs-trig-2"/></g><g fill="#F698B7"><g data-part="ear"><use href="#wf-orcs-trig-1"/></g><g transform="translate(100 0) scale(-1 1)"><g data-part="ear"><use href="#wf-orcs-trig-1"/></g></g><use href="#wf-orcs-trig-2"/></g>
+      <g data-part="face"><g data-part="eyes"><ellipse cx="50" cy="29" rx="10.5" ry="11" fill="#FFFFFF"/><ellipse cx="36" cy="52" rx="11.5" ry="12" fill="#FFFFFF"/><ellipse cx="63" cy="52" rx="11.5" ry="12" fill="#FFFFFF"/><g data-part="gaze"><circle cx="51" cy="30" r="5.5" fill="#18161B"/><circle cx="39" cy="53" r="6" fill="#18161B"/><circle cx="62" cy="53" r="6" fill="#18161B"/></g></g></g>
+      <clipPath id="wf-orcs-trig-lip"><path d="M22 78Q50 90 78 78L120 -20H-20Z"/></clipPath><g clip-path="url(#wf-orcs-trig-lip)"><g data-part="tusks"><g transform="translate(.6 1.6)" fill="#DF477D" stroke="#DF477D" stroke-width="4.6" stroke-linejoin="round"><use href="#wf-orcs-trig-3"/><use href="#wf-orcs-trig-4"/></g><g fill="#FFF3D6"><use href="#wf-orcs-trig-3"/><use href="#wf-orcs-trig-4"/></g></g></g><path d="M22 78Q50 90 78 78" fill="none" stroke="#18161B" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

@@ -84,6 +84,7 @@ const PACK_GRID_LOADERS: Record<AvatarPack, (shape: AvatarShape) => Promise<{ de
   bauhaus: () => import("./pack-grids/bauhaus"),
   planets: () => import("./pack-grids/planets"),
   petals: () => import("./pack-grids/petals"),
+  orcs: () => import("./pack-grids/orcs"),
   fruits: async shape => (await import("./pack-grids/fruits")).loadFruitPackGrid(shape),
 };
 
@@ -98,6 +99,7 @@ const PACK_STYLE_LOADERS: Record<AvatarPack, () => Promise<unknown>> = {
   bauhaus: () => import("@winkfold/avatars/styles/bauhaus.css"),
   planets: () => import("@winkfold/avatars/styles/planets.css"),
   petals: () => import("@winkfold/avatars/styles/petals.css"),
+  orcs: () => import("@winkfold/avatars/styles/orcs.css"),
   fruits: () => import("@winkfold/avatars/styles/fruits.css"),
 };
 

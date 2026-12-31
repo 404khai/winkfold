@@ -927,7 +927,7 @@ function AvatarInspectorDialog({
   ), [target.pack, step, items, index, position, initial.seedName, colors, edition, effectiveShape, AvatarComponent]);
 
   const accentHex = resolved.color.toUpperCase();
-  const usesPaintedPalette = (target.pack === "bloom" || isSeasonless(target.pack)) && palette === "default";
+  const usesPaintedPalette = (target.pack === "bloom" || (isSeasonless(target.pack) && target.pack !== "orcs")) && palette === "default";
   const download = {
     avatar: target.id, shape: effectiveShape, palette, season, download: true,
     name: palette !== "default" ? seed : target.seedName,

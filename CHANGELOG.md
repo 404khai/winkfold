@@ -4,6 +4,13 @@ All notable changes to `@winkfold/avatars` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.10.0] - 2026-12-31
+
+### Added
+- Orcs adds 24 flat vector characters with tusks, big jaws and their own idle motion, bringing the catalog to 239 avatars across twelve packs.
+- Use `variant="orcs"` or import `OrcsAvatar` and `OrcsAvatarGroup` from `@winkfold/avatars/orcs`. `auto` keeps the head loose on a transparent background; `circle`, `squircle` and `square` fill with the skin and a larger face, without a backdrop. `colors` changes the skin.
+- Orcs has its own stylesheet at `@winkfold/avatars/styles/orcs.css`.
+
 ## [2.9.0] - 2026-12-30
 
 ### Added
