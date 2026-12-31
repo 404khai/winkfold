@@ -18,7 +18,6 @@ import { findSponsorPlacement, packPlacements, packPrice, titlePlacement, type S
 import { getSponsorAvailability } from "@/lib/sponsor-store";
 import { isSponsorActive, navSponsor } from "@/lib/title-sponsor";
 import { audiencePages } from "@/lib/audience-pages";
-import "../docs/docs.css";
 import "./sponsor.css";
 
 const actionArrow = <LinkArrow />;
