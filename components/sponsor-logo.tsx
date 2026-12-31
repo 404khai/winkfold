@@ -4,7 +4,7 @@ const OptimizedImage = dynamic(() => import("next/image"));
 
 // Uploaded logos are served as is, so most pages never need the image optimizer's client code.
 export default function SponsorLogo({ src, size, className }: { src: string; size: number; className: string }) {
-  if (!src.startsWith("/api/")) {
+  if (!src.startsWith("/api/") && !src.split(/[?#]/, 1)[0].endsWith(".svg")) {
     return <OptimizedImage src={src} alt="" width={size} height={size} className={className} />;
   }
   return (
