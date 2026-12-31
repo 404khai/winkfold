@@ -305,8 +305,8 @@ export function SeasonExample() {
   const { snapshot } = useDocsPreviews();
   const automaticSeason = useSyncExternalStore(subscribeSeason, () => currentSeason(), () => snapshot.season);
   const [season, setSeason] = useState<AvatarSeason>("auto");
-  if (props.variant === "petals" || props.variant === "planets") {
-    return <p>{props.variant === "petals" ? "Petals" : "Planets"} keep their original artwork year-round. Choose a palette to recolor them.</p>;
+  if (props.variant === "petals" || props.variant === "planets" || props.variant === "orcs") {
+    return <p>{props.variant === "petals" ? "Petals" : props.variant === "orcs" ? "Orcs" : "Planets"} keep their original artwork year-round. Choose a palette to recolor them.</p>;
   }
   return (
     <>

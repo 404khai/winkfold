@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="orcs-tuft" data-skin="#9A86F5" data-edge="#5238BE" data-frame="translate(-4 -14.8) scale(1.08)">
+  <title>Tuft</title>
+  <defs><path id="wf-orcs-tuft-1" d="M36 30C28 12 44 0 66 3C58 8 60 14 72 14C72 24 68 30 60 34Z"/><path id="wf-orcs-tuft-2" d="M84 44C91 42 96 36 99 28C104 46 98 62 84 66Z"/><path id="wf-orcs-tuft-3" d="M50 20C77 20 90 37 90 58C90 82 74 95 50 95C26 95 10 82 10 58C10 37 23 20 50 20Z"/><path id="wf-orcs-tuft-4" d="M31 73C44 77 56 77 69 73C69 86 60 91 50 91C40 91 31 86 31 73Z"/></defs>
+  <g transform="translate(6 6.5) scale(0.88)">
+    <g data-part="body">
+      <g data-edge="head" transform="translate(.6 1.6)" fill="#5238BE" stroke="#5238BE" stroke-width="4.6" stroke-linejoin="round"><g data-part="tuft"><use href="#wf-orcs-tuft-1"/></g><g data-part="ear"><use href="#wf-orcs-tuft-2"/></g><g transform="translate(100 0) scale(-1 1)"><g data-part="ear"><use href="#wf-orcs-tuft-2"/></g></g><use href="#wf-orcs-tuft-3"/></g><g fill="#9A86F5"><g data-part="tuft"><use href="#wf-orcs-tuft-1"/></g><g data-part="ear"><use href="#wf-orcs-tuft-2"/></g><g transform="translate(100 0) scale(-1 1)"><g data-part="ear"><use href="#wf-orcs-tuft-2"/></g></g><use href="#wf-orcs-tuft-3"/></g>
+      <g data-part="face"><g data-part="eyes"><ellipse cx="35" cy="50" rx="16" ry="16" fill="#FFFFFF"/><ellipse cx="66" cy="50" rx="15" ry="15" fill="#FFFFFF"/><g data-part="gaze"><circle cx="39" cy="51" r="9" fill="#18161B"/><circle cx="64" cy="51" r="8.5" fill="#18161B"/></g></g></g>
+      <g data-part="maw"><use href="#wf-orcs-tuft-4" fill="#18161B"/><clipPath id="wf-orcs-tuft-lip"><use href="#wf-orcs-tuft-4"/></clipPath><g clip-path="url(#wf-orcs-tuft-lip)"><g data-part="tusks"><path d="M44 72.8C44 77.5 43.4 81 41.1 83.7Q40 84.4 39 83.5C35.2 81.2 34.2 77 36 72.8Z" fill="#FFF3D6"/><path d="M56 72.8C56 77.5 56.6 81 58.9 83.7Q60 84.4 61 83.5C64.8 81.2 65.8 77 64 72.8Z" fill="#FFF3D6"/></g></g></g>
+    </g>
+  </g>
+</svg>

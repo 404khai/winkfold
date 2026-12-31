@@ -4,6 +4,7 @@ import {
   BAUHAUS_AVATARS,
   PLANETS_AVATARS,
   PETALS_AVATARS,
+  ORCS_AVATARS,
 } from "./generated/index.js";
 import {
   createStaticAvatarComponent, createStaticAvatarGroupComponent,
@@ -18,6 +19,7 @@ import {
   type BauhausAvatarId,
   type PlanetAvatarId,
   type PetalAvatarId,
+  type OrcAvatarId,
 } from "./core.js";
 
 export type ServerAvatarProps = StaticAvatarProps;
@@ -29,10 +31,14 @@ export type ServerProfilesAvatarProps = Omit<StaticAvatarProps, "variant"> & { a
 export type ServerBloomAvatarProps = Omit<StaticAvatarProps, "variant" | "reaction"> & { avatar?: BloomAvatarId | (string & {}) };
 export type ServerPlanetsAvatarProps = Omit<StaticAvatarProps, "variant" | "reaction" | "season"> & { avatar?: PlanetAvatarId | (string & {}) };
 export type ServerPetalsAvatarProps = Omit<StaticAvatarProps, "variant" | "reaction" | "season"> & { avatar?: PetalAvatarId | (string & {}) };
+export type ServerOrcsAvatarProps = Omit<StaticAvatarProps, "variant" | "reaction" | "season"> & { avatar?: OrcAvatarId | (string & {}) };
 export type ServerPlanetsAvatarGroupProps = Omit<StaticAvatarGroupProps, "variant" | "season" | "names"> & {
   names: readonly (string | Omit<StaticAvatarGroupItem, "season">)[];
 };
 export type ServerPetalsAvatarGroupProps = Omit<StaticAvatarGroupProps, "variant" | "season" | "names"> & {
+  names: readonly (string | Omit<StaticAvatarGroupItem, "season">)[];
+};
+export type ServerOrcsAvatarGroupProps = Omit<StaticAvatarGroupProps, "variant" | "season" | "names"> & {
   names: readonly (string | Omit<StaticAvatarGroupItem, "season">)[];
 };
 export type ServerStampsAvatarProps = Omit<StaticAvatarProps, "variant" | "reaction"> & { avatar?: StampAvatarId | (string & {}) };
@@ -53,9 +59,11 @@ export const ProfilesAvatarGroup = createStaticAvatarGroupComponent(PROFILES_AVA
 export const BloomAvatar = createStaticAvatarComponent<ServerBloomAvatarProps>(BLOOM_AVATARS, "ServerBloomAvatar");
 export const PlanetsAvatar = createStaticAvatarComponent<ServerPlanetsAvatarProps>(PLANETS_AVATARS, "ServerPlanetsAvatar");
 export const PetalsAvatar = createStaticAvatarComponent<ServerPetalsAvatarProps>(PETALS_AVATARS, "ServerPetalsAvatar");
+export const OrcsAvatar = createStaticAvatarComponent<ServerOrcsAvatarProps>(ORCS_AVATARS, "ServerOrcsAvatar");
 export const BloomAvatarGroup = createStaticAvatarGroupComponent(BLOOM_AVATARS, BloomAvatar as ServerAvatarComp, "ServerBloomAvatarGroup");
 export const PlanetsAvatarGroup = createStaticAvatarGroupComponent<ServerPlanetsAvatarGroupProps>(PLANETS_AVATARS, PlanetsAvatar as ServerAvatarComp, "ServerPlanetsAvatarGroup");
 export const PetalsAvatarGroup = createStaticAvatarGroupComponent<ServerPetalsAvatarGroupProps>(PETALS_AVATARS, PetalsAvatar as ServerAvatarComp, "ServerPetalsAvatarGroup");
+export const OrcsAvatarGroup = createStaticAvatarGroupComponent<ServerOrcsAvatarGroupProps>(ORCS_AVATARS, OrcsAvatar as ServerAvatarComp, "ServerOrcsAvatarGroup");
 export const StampsAvatar = createStaticAvatarComponent<ServerStampsAvatarProps>(STAMPS_AVATARS, "ServerStampsAvatar");
 export const StampsAvatarGroup = createStaticAvatarGroupComponent(STAMPS_AVATARS, StampsAvatar as ServerAvatarComp, "ServerStampsAvatarGroup");
 export const PixelsAvatar = createStaticAvatarComponent<ServerPixelsAvatarProps>(PIXELS_AVATARS, "ServerPixelsAvatar");
@@ -71,6 +79,7 @@ export {
   BAUHAUS_AVATARS,
   PLANETS_AVATARS,
   PETALS_AVATARS,
+  ORCS_AVATARS,
   buildAvatarStylesheet, hashSeed, renderAvatarDataUri, renderAvatarSvg, resolveAvatar,
 };
 export type { AvatarSeason, Season } from "./seasons/calendar.js";
@@ -81,4 +90,5 @@ export type {
   BauhausAvatarId,
   PlanetAvatarId,
   PetalAvatarId,
+  OrcAvatarId,
 };

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="orcs-krag" data-skin="#FF6519" data-edge="#CB321F" data-frame="translate(-7.2 -8.34) scale(1.144)">
+  <title>Krag</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="orcs-krag"] [data-part="jaw"] { transform-box:fill-box; transform-origin:center; animation:orcs-krag-jaw 4.4s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-krag-jaw { 0%,26%,70%,100%{transform:none}34%{transform:translateY(-9px)}41%,47%,53%,59%{transform:translateY(1px)}44%,50%,56%{transform:translateY(-1px)} }
+      [data-avatar="orcs-krag"] [data-part="body"] { transform-box:fill-box; transform-origin:50% 100%; animation:orcs-krag-body 4.4s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-krag-body { 0%,26%,68%,100%{transform:none}34%{transform:scale(1.03,.96)}41%,47%,53%,59%{transform:translateX(-1px)}44%,50%,56%{transform:translateX(1px)} }
+      [data-avatar="orcs-krag"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:orcs-krag-eyes 4.4s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-krag-eyes { 0%,12%,16.5%,82%,86.5%,100%{transform:none}14%,84%{transform:scaleY(.08)} }
+    }
+  </style>
+  <defs><path id="wf-orcs-krag-1" d="M12 83L10 40L4 14L24 26L30 2L45 20L56 0L66 21L84 6L82 28L97 20L90 44L88 83Z"/><path id="wf-orcs-krag-2" d="M36.5 86.4C36.5 77 35.5 70 31.8 64.6Q30 63.2 28.4 65C22.2 69.6 20.6 78 23.5 86.4Z"/><path id="wf-orcs-krag-3" d="M63.5 86.4C63.5 77 64.5 70 68.2 64.6Q70 63.2 71.6 65C77.8 69.6 79.4 78 76.5 86.4Z"/><path id="wf-orcs-krag-4" d="M8 78L24 84H76L92 78L90 97H10Z"/></defs>
+  <g transform="translate(6 6.5) scale(0.88)">
+    <g data-part="body">
+      <g data-edge="head" transform="translate(.6 1.6)" fill="#CB321F" stroke="#CB321F" stroke-width="4.6" stroke-linejoin="round"><use href="#wf-orcs-krag-1"/></g><g fill="#FF6519"><use href="#wf-orcs-krag-1"/></g>
+      <g data-part="face"><g data-part="eyes"><ellipse cx="38" cy="41" rx="11" ry="11" fill="#FFFFFF"/><ellipse cx="62" cy="41" rx="11" ry="11" fill="#FFFFFF"/><g data-part="gaze"><circle cx="41" cy="44" r="5" fill="#18161B"/><circle cx="59" cy="44" r="5" fill="#18161B"/></g><clipPath id="wf-orcs-krag-lids"><ellipse cx="38" cy="41" rx="12.2" ry="12.2"/><ellipse cx="62" cy="41" rx="12.2" ry="12.2"/></clipPath><g clip-path="url(#wf-orcs-krag-lids)"><path d="M25.8 28.8H74.2L74.2 39.3L50 48L25.8 39.3Z" fill="#FF6519"/></g></g></g>
+      <g data-part="maw"><path d="M23 58Q50 54 77 58L79 84.5H21Z" fill="#18161B"/></g><g data-part="jaw"><g data-part="tusks"><g transform="translate(.6 1.6)" fill="#CB321F" stroke="#CB321F" stroke-width="4.6" stroke-linejoin="round"><use href="#wf-orcs-krag-2"/><use href="#wf-orcs-krag-3"/></g><g fill="#FFF3D6"><use href="#wf-orcs-krag-2"/><use href="#wf-orcs-krag-3"/></g></g><g data-edge="jaw" transform="translate(.5 .9)" fill="#CB321F" stroke="#CB321F" stroke-width="6" stroke-linejoin="round"><use href="#wf-orcs-krag-4"/></g><g fill="#FF6519"><use href="#wf-orcs-krag-4"/></g></g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="orcs-thudd" data-skin="#52B95F" data-edge="#1E7443" data-frame="translate(-18 -11.2) scale(1.36)">
+  <title>Thudd</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="orcs-thudd"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:orcs-thudd-eyes 6.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-thudd-eyes { 0%,26%,60%,100%{transform:none}36%,52%{transform:scaleY(.1)}56%{transform:scaleY(1.2)} }
+      [data-avatar="orcs-thudd"] [data-part="beard"] { transform-box:fill-box; transform-origin:50% 0%; animation:orcs-thudd-beard 6.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-thudd-beard { 0%,26%,68%,100%{transform:none}40%{transform:scaleY(1.04)}57%{transform:scaleY(.93) rotate(2deg)}61%{transform:rotate(-2deg)} }
+      [data-avatar="orcs-thudd"] [data-part="body"] { transform-box:fill-box; transform-origin:50% 100%; animation:orcs-thudd-body 6.8s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-thudd-body { 0%,24%,66%,100%{transform:none}38%,52%{transform:rotate(-3.5deg)}57%{transform:rotate(1.5deg)} }
+    }
+  </style>
+  <defs><path id="wf-orcs-thudd-1" d="M74 42C86 38 95 31 100 21C104 40 96 56 78 62Z"/><path id="wf-orcs-thudd-2" d="M50 4C72 4 82 20 82 42C82 66 72 80 50 80C28 80 18 66 18 42C18 20 28 4 50 4Z"/><path id="wf-orcs-thudd-3" d="M31.5 64.4C31.5 55 30.6 48 27.5 42.6Q26 41.2 24.7 43C19.4 47.6 18.1 56 20.5 64.4Z"/><path id="wf-orcs-thudd-4" d="M68.5 64.4C68.5 55 69.4 48 72.5 42.6Q74 41.2 75.3 43C80.6 47.6 81.9 56 79.5 64.4Z"/><path id="wf-orcs-thudd-5" d="M12 58C24 64 38 62 50 54C62 62 76 64 88 58C94 74 88 84 80 92L70 84L62 97L50 87L38 97L30 84L20 92C12 84 6 74 12 58Z"/></defs>
+  <g transform="translate(6 6.5) scale(0.88)">
+    <g data-part="body">
+      <g data-edge="head" transform="translate(.6 1.6)" fill="#1E7443" stroke="#1E7443" stroke-width="4.6" stroke-linejoin="round"><g data-part="ear"><use href="#wf-orcs-thudd-1"/></g><g transform="translate(100 0) scale(-1 1)"><g data-part="ear"><use href="#wf-orcs-thudd-1"/></g></g><use href="#wf-orcs-thudd-2"/></g><g fill="#52B95F"><g data-part="ear"><use href="#wf-orcs-thudd-1"/></g><g transform="translate(100 0) scale(-1 1)"><g data-part="ear"><use href="#wf-orcs-thudd-1"/></g></g><use href="#wf-orcs-thudd-2"/></g>
+      <g data-part="face"><g data-part="eyes"><ellipse cx="36" cy="39" rx="13" ry="7" fill="#FFFFFF"/><ellipse cx="64" cy="39" rx="13" ry="7" fill="#FFFFFF"/><g data-part="gaze"><circle cx="41" cy="39" r="5" fill="#18161B"/><circle cx="69" cy="39" r="5" fill="#18161B"/></g></g></g>
+      <g data-part="tusks"><g transform="translate(.6 1.6)" fill="#1E7443" stroke="#1E7443" stroke-width="4.6" stroke-linejoin="round"><use href="#wf-orcs-thudd-3"/><use href="#wf-orcs-thudd-4"/></g><g fill="#FFF3D6"><use href="#wf-orcs-thudd-3"/><use href="#wf-orcs-thudd-4"/></g></g><g data-part="beard"><g transform="translate(.6 1.6)" fill="#D9A95B" stroke="#D9A95B" stroke-width="4.6" stroke-linejoin="round"><use href="#wf-orcs-thudd-5"/></g><g fill="#FFF3D6"><use href="#wf-orcs-thudd-5"/></g></g>
+    </g>
+  </g>
+</svg>

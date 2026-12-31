@@ -5,7 +5,6 @@ import { availableParallelism } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
-import sharp from "sharp";
 import { desktopFillLimit, heroLineup, mobileFillLimit } from "../lib/hero-lineup.js";
 import { audiencePages } from "../lib/audience-pages.js";
 import { splitPetalLayers } from "../packages/avatars/scripts/petals/ink.mjs";
@@ -81,6 +80,8 @@ if (cached) {
   console.log(cached);
   process.exit(0);
 }
+
+const { default: sharp } = await import("sharp");
 
 // 1. Compile source SVGs into compact TypeScript data modules
 execFileSync(
@@ -247,7 +248,7 @@ const requiredPaths = [
   "dist/bloom.d.ts",
   "dist/stamps.js",
   "dist/stamps.d.ts",
-  ...["blots", "bauhaus", "planets", "petals", "fruits"].flatMap(pack => [
+  ...["blots", "bauhaus", "planets", "petals", "fruits", "orcs"].flatMap(pack => [
     `dist/${pack}.js`, `dist/${pack}.d.ts`, `dist/styles/${pack}.css`,
   ]),
   "dist/fruits-server.js",

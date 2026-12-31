@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="orcs-grub" data-skin="#C5DA62" data-edge="#689E44" data-frame="translate(-7.2 -0.34) scale(1.144)">
+  <title>Grub</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="orcs-grub"] [data-part="jaw"] { transform-box:fill-box; transform-origin:center; animation:orcs-grub-jaw 5.4s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-grub-jaw { 0%,30%,68%,100%{transform:none}36%,48%,60%{transform:translate(1.5px,2px)}42%,54%{transform:translate(-1.5px,-1px)} }
+      [data-avatar="orcs-grub"] [data-part="gaze"] { transform-box:fill-box; transform-origin:center; animation:orcs-grub-gaze 5.4s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-grub-gaze { 0%,5%,28%,100%{transform:none}10%,22%{transform:translateX(-5px)} }
+      [data-avatar="orcs-grub"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:orcs-grub-eyes 5.4s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-grub-eyes { 0%,23%,27.5%,76%,80.5%,100%{transform:none}25%,78%{transform:scaleY(.08)} }
+      [data-avatar="orcs-grub"] [data-part="ear"] { transform-box:fill-box; transform-origin:0% 90%; animation:orcs-grub-ear 5.4s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-grub-ear { 0%,79%,91%,100%{transform:none}82%{transform:rotate(-13deg)}85%{transform:rotate(7deg)}88%{transform:rotate(-4deg)} }
+    }
+  </style>
+  <defs><path id="wf-orcs-grub-1" d="M68 42C80 36 90 26 96 10C104 34 96 56 74 66Z"/><path id="wf-orcs-grub-2" d="M50 8C70 8 81 22 81 44C81 66 82 88 50 88C18 88 19 66 19 44C19 22 30 8 50 8Z"/><path id="wf-orcs-grub-3" d="M29.5 71C29.5 59.3 28.5 50.5 24.8 43.8Q23 42 21.4 44.3C15.2 50 13.6 60.5 16.5 71Z"/><path id="wf-orcs-grub-4" d="M70.5 71C70.5 59.3 71.5 50.5 75.2 43.8Q77 42 78.6 44.3C84.8 50 86.4 60.5 83.5 71Z"/><path id="wf-orcs-grub-5" d="M50 66C64 66 72 58 82 58C94 58 97 68 96 76C94 92 74 96 50 96C26 96 6 92 4 76C3 68 6 58 18 58C28 58 36 66 50 66Z"/></defs>
+  <g transform="translate(6 6.5) scale(0.88)">
+    <g data-part="body">
+      <g data-edge="head" transform="translate(.6 1.6)" fill="#689E44" stroke="#689E44" stroke-width="4.6" stroke-linejoin="round"><g data-part="ear"><use href="#wf-orcs-grub-1"/></g><g transform="translate(100 0) scale(-1 1)"><g data-part="ear"><use href="#wf-orcs-grub-1"/></g></g><use href="#wf-orcs-grub-2"/></g><g fill="#C5DA62"><g data-part="ear"><use href="#wf-orcs-grub-1"/></g><g transform="translate(100 0) scale(-1 1)"><g data-part="ear"><use href="#wf-orcs-grub-1"/></g></g><use href="#wf-orcs-grub-2"/></g>
+      <g data-part="face"><g data-part="eyes"><ellipse cx="38" cy="41" rx="12" ry="13" fill="#FFFFFF"/><ellipse cx="61" cy="41" rx="12" ry="13" fill="#FFFFFF"/><g data-part="gaze"><circle cx="41" cy="44" r="6" fill="#18161B"/><circle cx="60" cy="44" r="6" fill="#18161B"/></g><clipPath id="wf-orcs-grub-lids"><ellipse cx="38" cy="41" rx="13.2" ry="14.2"/><ellipse cx="61" cy="41" rx="13.2" ry="14.2"/></clipPath><g clip-path="url(#wf-orcs-grub-lids)"><path d="M24.8 26.8H74.2L74.2 36.8L50 45L24.8 36.4Z" fill="#C5DA62"/></g></g></g>
+      <g data-part="jaw"><g data-part="tusks"><g transform="translate(.6 1.6)" fill="#689E44" stroke="#689E44" stroke-width="4.6" stroke-linejoin="round"><use href="#wf-orcs-grub-3"/><use href="#wf-orcs-grub-4"/></g><g fill="#FFF3D6"><use href="#wf-orcs-grub-3"/><use href="#wf-orcs-grub-4"/></g></g><g data-edge="jaw" transform="translate(.5 .9)" fill="#689E44" stroke="#689E44" stroke-width="6" stroke-linejoin="round"><use href="#wf-orcs-grub-5"/></g><g fill="#C5DA62"><use href="#wf-orcs-grub-5"/></g></g>
+    </g>
+  </g>
+</svg>
