@@ -33,6 +33,7 @@ const projects = [
   { name: "AI Dosa", logo: "ai-dosa.webp", href: "https://ai.dosa.dev" },
   { name: "uilab", logo: "uilab.webp", href: "https://uilab.tmih06.com" },
   { name: "Openinary", logo: "openinary.svg", href: "https://openinary.dev/?utm_source=winkfold&utm_medium=sponsor" },
+  { name: "Breezlab", logo: "breezlab.svg", href: "https://breezlab.dev" },
 ];
 
 export const metadata: Metadata = buildPageMetadata({
