@@ -13,7 +13,7 @@ import { SHARED_PACKS } from "@/lib/avatar-packs";
 import { BLOG_POSTS, findBlogPost, type BlogPost } from "@/lib/blog-posts";
 import { buildBreadcrumbJsonLd, buildPageMetadata, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { AUTHOR_NAME, AUTHOR_URL, SITE_URL } from "@/lib/site";
-import "../../docs/docs.css";
+import "../../docs/article.css";
 
 export const revalidate = 300;
 
