@@ -4,10 +4,11 @@ import {
   STEM_LENGTH, createRandom, type Clump, type FlowerArt, type FlowerSpecies, type Planting, type Sprite,
 } from "./crayon";
 import { LAVENDER } from "./lavender-art";
+import { POPPIES } from "./poppy-art";
 import { SUNFLOWERS } from "./sunflower-art";
 import { TULIPS } from "./tulip-art";
 
-const SPECIES = { lavender: LAVENDER, sunflowers: SUNFLOWERS, tulips: TULIPS };
+const SPECIES = { lavender: LAVENDER, poppies: POPPIES, sunflowers: SUNFLOWERS, tulips: TULIPS };
 export type SpeciesId = keyof typeof SPECIES;
 type Point = { x: number; y: number };
 export type BedInput =
