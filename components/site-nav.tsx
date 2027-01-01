@@ -5,14 +5,16 @@ import IntentLink from "@/components/intent-link";
 import { usePathname } from "next/navigation";
 import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 import { useTheme } from "next-themes";
-import { formatStarCount, GITHUB_API_URL, GITHUB_REPO_URL, GITHUB_STAR_NUDGE_EVENT, parseGitHubStarCount } from "@/lib/github";
+import { GITHUB_REPO_URL, GITHUB_STAR_NUDGE_EVENT } from "@/lib/github";
+import type { GitHubStars } from "@/lib/github-stars";
 import type { IceAudioController } from "@/lib/ice-shatter";
 import { useFlipIndicator, useReducedMotion } from "@/lib/motion";
+import { isSponsorActive, navSponsor, type NavSponsor } from "@/lib/title-sponsor";
 import { animateThemeIcon, ThemeIcon } from "./icons";
 import "./site-nav.css";
 
 const subscribe = () => () => {};
-const STAR_CACHE_KEY = "winkfold:github-stars";
+const STAR_CACHE_KEY = "winkfold:github-star-display";
 const STAR_CACHE_TTL_MS = 10 * 60 * 1000;
 const NAV_ITEMS = [
   { href: "/library", label: "Library" },
@@ -25,10 +27,10 @@ const MOBILE_NAV_ITEMS = [
 ] as const;
 
 let starCacheInitialized = false;
-let starCacheValue: number | null = null;
+let starCacheValue: GitHubStars | null = null;
 let starCacheExpiresAt = 0;
 
-function readCachedStars(): number | null {
+function readCachedStars(): GitHubStars | null {
   const now = Date.now();
   if (starCacheInitialized && (starCacheValue === null || now <= starCacheExpiresAt)) {
     return starCacheValue;
@@ -39,13 +41,14 @@ function readCachedStars(): number | null {
     if (!raw) { starCacheValue = null; return null; }
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed !== "object" || parsed === null) { starCacheValue = null; return null; }
-    const count = Reflect.get(parsed, "count");
+    const compact = Reflect.get(parsed, "compact");
+    const label = Reflect.get(parsed, "label");
     const ts = Reflect.get(parsed, "ts");
-    if (typeof count !== "number" || !Number.isFinite(count) || count < 0 || typeof ts !== "number" || now - ts > STAR_CACHE_TTL_MS) {
+    if (typeof compact !== "string" || typeof label !== "string" || typeof ts !== "number" || now - ts > STAR_CACHE_TTL_MS) {
       starCacheValue = null;
       return null;
     }
-    starCacheValue = Math.floor(count);
+    starCacheValue = { compact, label };
     starCacheExpiresAt = ts + STAR_CACHE_TTL_MS;
     return starCacheValue;
   } catch {
@@ -54,30 +57,29 @@ function readCachedStars(): number | null {
   }
 }
 
-function writeCachedStars(count: number) {
+function writeCachedStars(stars: GitHubStars) {
   const now = Date.now();
   starCacheInitialized = true;
-  starCacheValue = count;
+  starCacheValue = stars;
   starCacheExpiresAt = now + STAR_CACHE_TTL_MS;
   try {
-    window.sessionStorage.setItem(STAR_CACHE_KEY, JSON.stringify({ count, ts: now }));
+    window.sessionStorage.setItem(STAR_CACHE_KEY, JSON.stringify({ ...stars, ts: now }));
   } catch {}
 }
 
-function useGitHubStarsCount(initialStars: number | null) {
+function useGitHubStarsDisplay(initialStars: GitHubStars | null) {
   const cachedStars = useSyncExternalStore(subscribe, readCachedStars, () => null);
-  const [fetchedStars, setFetchedStars] = useState<number | null>(null);
+  const [fetchedStars, setFetchedStars] = useState<GitHubStars | null>(null);
 
   useEffect(() => {
     if (initialStars !== null || cachedStars !== null) return;
     const controller = new AbortController();
-    fetch(GITHUB_API_URL, { headers: { Accept: "application/vnd.github+json" }, signal: controller.signal })
+    fetch("/api/github-stars", { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
-      .then((payload: unknown) => {
-        const count = parseGitHubStarCount(payload);
-        if (count === null) return;
-        writeCachedStars(count);
-        setFetchedStars(count);
+      .then((stars: GitHubStars | null) => {
+        if (!stars) return;
+        writeCachedStars(stars);
+        setFetchedStars(stars);
       })
       .catch(() => {});
     return () => controller.abort();
@@ -174,20 +176,70 @@ function useGitHubStarNudge(pathname: string, reducedMotion: boolean) {
   };
 }
 
+function NavSponsorLink({ sponsor }: { sponsor: NavSponsor }) {
+  const [state, setState] = useState<"idle" | "open" | "closed">("idle");
+  const descriptionId = useId();
+  const open = state === "open";
+
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setState("closed");
+    };
+    window.addEventListener("keydown", dismiss);
+    return () => window.removeEventListener("keydown", dismiss);
+  }, [open]);
+
+  return (
+    <a
+      className="wf-nav-sponsor"
+      href={sponsor.href}
+      target="_blank"
+      rel="sponsored noopener noreferrer"
+      aria-label={`Sponsored by ${sponsor.name}`}
+      aria-describedby={descriptionId}
+      data-open={open}
+      onPointerEnter={(event) => { if (event.pointerType === "mouse") setState("open"); }}
+      onPointerLeave={() => { if (open) setState("closed"); }}
+      onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) setState("open"); }}
+      onBlur={() => setState("closed")}
+      onClick={() => setState("closed")}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={sponsor.logo} alt="" width={26} height={26} loading="lazy" decoding="async" style={{ color: "transparent" }} />
+      <span className="wf-nav-sponsor-card">
+        <span className="wf-nav-sponsor-surface">
+          {state !== "idle" && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="wf-nav-sponsor-preview" src={sponsor.preview} alt="" width={1200} height={630} loading="lazy" decoding="async" style={{ color: "transparent" }} />
+          )}
+          <span className="wf-nav-sponsor-body">
+            <span className="wf-nav-sponsor-heading">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={sponsor.logo} alt="" width={22} height={22} loading="lazy" decoding="async" style={{ color: "transparent" }} />
+              {sponsor.name}
+              <span>Sponsored</span>
+            </span>
+            <span id={descriptionId}>{sponsor.tagline}</span>
+          </span>
+        </span>
+      </span>
+    </a>
+  );
+}
+
 function GitHubStarControl({
   initialStars, pathname, reducedMotion,
 }: {
-  initialStars: number | null;
+  initialStars: GitHubStars | null;
   pathname: string;
   reducedMotion: boolean;
 }) {
-  const stars = useGitHubStarsCount(initialStars);
+  const stars = useGitHubStarsDisplay(initialStars);
   const { activeStarHint, nudgeHit, starPeek, onMouseEnter, onMouseLeave, onClick } = useGitHubStarNudge(pathname, reducedMotion);
 
-  const formattedStars = stars !== null ? formatStarCount(stars) : null;
-  const githubLabel = stars !== null
-    ? `Star Winkfold on GitHub (${stars.toLocaleString("en-US")} ${stars === 1 ? "star" : "stars"})`
-    : "Star Winkfold on GitHub";
+  const formattedStars = stars?.compact ?? null;
+  const githubLabel = stars?.label ?? "Star Winkfold on GitHub";
 
   return (
     <div className="wf-nav-github-wrap">
@@ -662,9 +714,9 @@ function NavLabel({ label, active, indicatorRef }: {
         </svg>
       </span>
       {active && (
-        <span ref={indicatorRef} className="wf-nav-underline" aria-hidden="true">
-          <svg viewBox="0 0 48 7" preserveAspectRatio="none">
-            <path fill="currentColor" d="M1 1.5C14 4.3 32 3.8 46.4.6c1.4-.3 1.9 1.2.6 1.9C35 8 12 8.5.6 3.2c-1.1-.5-.8-2 .4-1.7Z" />
+        <span ref={indicatorRef} className="wf-nav-marker" aria-hidden="true">
+          <svg viewBox="0 0 60 20" preserveAspectRatio="none">
+            <path fill="currentColor" d="M3 6.5C14 4 40 3.2 56 4.6c2.4.3 2.6 3 .6 4.2 1.6 1.4 1.3 4.8-.8 5.6C42 17.2 17 17.6 4 15.8 1.2 15.3.9 11.8 3 10.6 1 9.7 1 7 3 6.5Z" />
           </svg>
         </span>
       )}
@@ -672,7 +724,7 @@ function NavLabel({ label, active, indicatorRef }: {
   );
 }
 
-export default function SiteNav({ initialStars = null }: { initialStars?: number | null }) {
+export default function SiteNav({ initialStars = null }: { initialStars?: GitHubStars | null }) {
   const pathname = usePathname();
   // The production 404 also has no selected layout segment.
   const isHome = pathname === "/";
@@ -735,6 +787,7 @@ export default function SiteNav({ initialStars = null }: { initialStars?: number
         </nav>
 
         <div className="wf-nav-actions">
+          {isSponsorActive(navSponsor) && <NavSponsorLink sponsor={navSponsor} />}
           <GitHubStarControl initialStars={initialStars} pathname={pathname} reducedMotion={reducedMotion} />
           {!menuOpen && <ThemeToggleButton />}
           <button

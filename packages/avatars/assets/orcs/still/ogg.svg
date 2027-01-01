@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="orcs-ogg" data-skin="#3F8CFF" data-edge="#1B4DB8" data-frame="translate(-5 -9.4) scale(1.1)">
+  <title>Ogg</title>
+  <defs><path id="wf-orcs-ogg-1" d="M80 42C88 40 95 34 99 26C103 44 97 58 82 64Z"/><path id="wf-orcs-ogg-2" d="M50 6C76 6 90 26 90 50C90 78 74 95 50 95C26 95 10 78 10 50C10 26 24 6 50 6Z"/><path id="wf-orcs-ogg-3" d="M58.5 86.4C58.5 77 59.5 70 63.2 64.6Q65 63.2 66.6 65C72.8 69.6 74.4 78 71.5 86.4Z"/></defs>
+  <g transform="translate(6 6.5) scale(0.88)">
+    <g data-part="body">
+      <g data-edge="head" transform="translate(.6 1.6)" fill="#1B4DB8" stroke="#1B4DB8" stroke-width="4.6" stroke-linejoin="round"><g data-part="ear"><use href="#wf-orcs-ogg-1"/></g><g transform="translate(100 0) scale(-1 1)"><g data-part="ear"><use href="#wf-orcs-ogg-1"/></g></g><use href="#wf-orcs-ogg-2"/></g><g fill="#3F8CFF"><g data-part="ear"><use href="#wf-orcs-ogg-1"/></g><g transform="translate(100 0) scale(-1 1)"><g data-part="ear"><use href="#wf-orcs-ogg-1"/></g></g><use href="#wf-orcs-ogg-2"/></g>
+      <g data-part="face"><g data-part="eyes"><ellipse cx="50" cy="41" rx="25" ry="25" fill="#FFFFFF"/><g data-part="gaze"><circle cx="55" cy="44" r="12" fill="#18161B"/></g><clipPath id="wf-orcs-ogg-lids"><ellipse cx="50" cy="41" rx="26.2" ry="26.2"/></clipPath><g clip-path="url(#wf-orcs-ogg-lids)"><path d="M23.8 14.8H76.2L76.2 22L23.8 22Z" fill="#3F8CFF"/></g></g></g>
+      <clipPath id="wf-orcs-ogg-lip"><path d="M30 79Q52 88 76 78L120 -20H-20Z"/></clipPath><g clip-path="url(#wf-orcs-ogg-lip)"><g data-part="tusks"><g transform="translate(.6 1.6)" fill="#1B4DB8" stroke="#1B4DB8" stroke-width="4.6" stroke-linejoin="round"><use href="#wf-orcs-ogg-3"/></g><g fill="#FFF3D6"><use href="#wf-orcs-ogg-3"/></g></g></g><path d="M30 79Q52 88 76 78" fill="none" stroke="#18161B" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

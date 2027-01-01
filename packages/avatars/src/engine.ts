@@ -133,6 +133,10 @@ export function applyPointerTracking(el: SVGSVGElement, pack: string, clientX: n
     el.style.setProperty("--wf-shift-x", `${(nx * 4.0).toFixed(2)}px`);
     el.style.setProperty("--wf-shift-y", `${(ny * 3.0).toFixed(2)}px`);
     el.style.setProperty("--wf-tilt", `${(nx * 4.5).toFixed(2)}deg`);
+  } else if (isPlant(pack)) {
+    el.style.setProperty("--wf-shift-x", `${(nx * 1.5).toFixed(2)}px`);
+    el.style.setProperty("--wf-shift-y", `${(ny * 1.5).toFixed(2)}px`);
+    el.style.setProperty("--wf-tilt", `${(nx * 6).toFixed(2)}deg`);
   } else {
     // These eyes already swing close to the inset at the peak of their animation.
     const { wfId, wfShape } = el.dataset;
@@ -163,10 +167,12 @@ export function resetPointerTracking(el: SVGSVGElement, pack: string): void {
 const FNV_PRIME = 16777619;
 
 function hashPart(input: string, hash: number): number {
-  for (let i = 0; i < input.length; i++) {
-    hash ^= input.charCodeAt(i);
-    hash = Math.imul(hash, FNV_PRIME);
+  let i = 0;
+  for (; i + 1 < input.length; i += 2) {
+    hash = Math.imul(hash ^ input.charCodeAt(i), FNV_PRIME);
+    hash = Math.imul(hash ^ input.charCodeAt(i + 1), FNV_PRIME);
   }
+  if (i < input.length) hash = Math.imul(hash ^ input.charCodeAt(i), FNV_PRIME);
   return hash >>> 0;
 }
 
@@ -180,8 +186,16 @@ function hashField(hash: number, field: string): number {
   return hashPart(`${field}`, Math.imul(hash ^ ":".charCodeAt(0), FNV_PRIME));
 }
 
+const frameIdHashes = new WeakMap<CompiledAvatar, { id: string; hash: number }>();
+
 function frameHash({ item, seed, shape, color }: ResolvedAvatar): number {
-  const face = hashField(hashSeed(`${item.id}`), seed);
+  const id = item.id;
+  let prefix = frameIdHashes.get(item);
+  if (!prefix || prefix.id !== id) {
+    prefix = { id, hash: hashSeed(`${id}`) };
+    frameIdHashes.set(item, prefix);
+  }
+  const face = hashField(prefix.hash, seed);
   return hashField(hashField(face, shape), color);
 }
 
@@ -201,13 +215,13 @@ export function sanitizeCssColor(color: string | undefined): string | undefined 
 export const stripXmlInvalid = (value: string): string => value.replace(XML_INVALID_RE, "");
 
 export const escapeXml = (value: string): string =>
-  value.replace(XML_ESCAPE_RE, (ch) => XML_ENTITIES[ch] ?? "");
+  XML_ESCAPE_RE.test(value) ? value.replace(XML_ESCAPE_RE, (ch) => XML_ENTITIES[ch] ?? "") : value;
 
 export function resolveShape(shape?: AvatarShape, square?: boolean): AvatarShape {
   return shape ?? (square === true ? "square" : square === false ? "circle" : "auto");
 }
 
-const usesTilt = (pack: AvatarPack) => pack === "pixels" || pack === "blots" || pack === "bauhaus";
+const usesTilt = (pack: AvatarPack) => pack === "pixels" || pack === "blots" || pack === "bauhaus" || pack === "orcs";
 
 interface PoolIndex {
   byId: Map<string, CompiledAvatar>;
@@ -215,6 +229,12 @@ interface PoolIndex {
 }
 
 const poolIndexCache = new WeakMap<readonly CompiledAvatar[], PoolIndex>();
+
+/** Packs whose artwork stays the same all year. */
+export const isSeasonless = (pack: string): boolean => pack === "planets" || pack === "orcs" || isPlant(pack);
+
+/** Petals and Fruits are painted without a backdrop and share their pointer and tap motion. */
+const isPlant = (pack: string): boolean => pack === "petals" || pack === "fruits";
 
 export function isDefaultPack(pack: string): boolean {
   return pack === "doodles" || pack === "blocks" || pack === "profiles";
@@ -314,12 +334,11 @@ export function resolveFromPool(
   const palette = resolvePalette(options.colors);
   const paletteColor = sanitizeCssColor(palette ? palette[hashSeed(`${seed}::wf-color`) % palette.length] : undefined);
   const backdropColor = sanitizeCssColor(options.background);
-  const planet = item.pack === "planets";
-  const season = planet ? undefined : resolveSeason(options.season);
+  const season = isSeasonless(item.pack) ? undefined : resolveSeason(options.season);
   if (season) item = seasonalArt(item, season, Boolean(paletteColor));
 
   let color = paletteColor ?? item.defaultBg;
-  let inkColor = planet ? paletteColor : item.defaultInk;
+  let inkColor = isSeasonless(item.pack) && !item.framedBody ? paletteColor : item.defaultInk;
   if (item.framedBody) {
     if (paletteColor || season) inkColor = silhouetteInk(color);
     if (shape !== "auto" && backdropColor) inkColor = backdropColor;
@@ -355,7 +374,10 @@ const PACK_BASE_RULES: Record<AvatarPack, string> = {
   blots: centeredParts,
   pixels: centeredParts,
   bauhaus: centeredParts,
+  orcs: centeredParts,
   planets: "",
+  petals: "",
+  fruits: "{R}{contain:layout style}",
   blocks: "{R} .m-el{transform-box:fill-box;transform-origin:center}",
   profiles: PROFILES_BASE_RULES,
 };
@@ -391,6 +413,23 @@ const faceInteractiveCss = (sel: string, tilt = false) => {
     `${active}[data-wf-pop="true"]{animation:wf-avatar-pop 280ms cubic-bezier(.23,1,.32,1)}`;
   return tilt ? `@media (prefers-reduced-motion:no-preference){${rules}}` : rules;
 };
+
+// The stamens stand above the petals, so they travel further as the flower leans.
+const petalsInteractiveCss = (sel: string) => {
+  const active = `${sel}[data-wf-interactive="true"]:not([data-wf-motion="off"])`;
+  return `@media (prefers-reduced-motion:no-preference){` +
+    `${active} [data-part="face"]{transform-origin:50px 50px;transform:translate(var(--wf-shift-x,0px),var(--wf-shift-y,0px)) rotate(var(--wf-tilt,0deg))}` +
+    `${active} [data-part="lean"]{transform:translate(var(--wf-shift-x,0px),var(--wf-shift-y,0px))}` +
+    `${active} :is([data-part="face"],[data-part="lean"]){transition:transform 260ms cubic-bezier(.23,1,.32,1)}` +
+    `${active}[data-wf-tracking="true"] :is([data-part="face"],[data-part="lean"]){transition:transform 70ms linear}` +
+    `${active}[data-wf-pop="true"] [data-part="face"]{animation:wf-petals-open 620ms cubic-bezier(.23,1,.32,1)}}`;
+};
+const PETALS_OPEN_KEYFRAMES = "@keyframes wf-petals-open{0%{transform:scale(1)}26%{transform:scale(.86) rotate(-16deg)}66%{transform:scale(1.03) rotate(4deg)}100%{transform:scale(1)}}";
+
+// A clicked orc widens its eyes and flashes its tusks.
+const orcsRoarCss = (sel: string) =>
+  `@media (prefers-reduced-motion:no-preference){${sel}[data-wf-interactive="true"][data-wf-pop="true"]:not([data-wf-motion="off"]) :is([data-part="tusks"],[data-part="eyes"]){animation:wf-orcs-roar 280ms}}` +
+  "@keyframes wf-orcs-roar{40%{transform:scale(1.15)}}";
 
 const cssCache = new WeakMap<CompiledAvatar, { slots: (string | undefined)[]; profileCss?: string }>();
 
@@ -430,7 +469,8 @@ export function buildAvatarCss(
     if (item.pack === "blocks") parts.push(blocksInteractiveCss(rootSel) + POP_KEYFRAME_BLOCKS);
     else if (item.pack === "doodles" || item.pack === "bloom") parts.push(faceInteractiveCss(rootSel) + POP_KEYFRAME_FACE);
     else if (item.pack === "stamps") parts.push(stampsInteractiveCss(rootSel) + STAMP_PRESS_KEYFRAMES);
-    else if (usesTilt(item.pack) && motion !== "off") parts.push(faceInteractiveCss(rootSel, true) + POP_KEYFRAME_BLOCKS);
+    else if (isPlant(item.pack)) parts.push(petalsInteractiveCss(rootSel) + PETALS_OPEN_KEYFRAMES);
+    else if (usesTilt(item.pack) && motion !== "off") parts.push(faceInteractiveCss(rootSel, true) + POP_KEYFRAME_BLOCKS + (item.pack === "orcs" ? orcsRoarCss(rootSel) : ""));
   }
 
   if (item.pack === "profiles" && (interactive || hasReaction) && profileReactionCss) {
@@ -495,8 +535,12 @@ function squirclePathD(x: number, y: number, w: number, h: number): string {
   return d + "Z";
 }
 
-const squirclePathEl = (x: number, y: number, w: number, h: number, fill?: string) =>
-  `<path d="${squirclePathD(x, y, w, h)}"${fill ? ` fill="${fill}"` : ""}/>`;
+const squirclePaths: Record<string, string> = {};
+const squirclePathEl = (x: number, y: number, w: number, h: number, fill?: string) => {
+  const key = `${x},${y},${w},${h}`;
+  const d = squirclePaths[key] ??= squirclePathD(x, y, w, h);
+  return `<path d="${d}"${fill ? ` fill="${fill}"` : ""}/>`;
+};
 
 function buildStampBoxPath(isSmall: boolean): string {
   const bxr = isSmall ? 7.8 : 6.4;
@@ -516,17 +560,14 @@ function buildStampSquirclePath(small: boolean): string {
   return o.slice(0, 81) + right + `${bite(88, small ? 127 : 127.2, 127.9)}L${bite(64, 128, 128)}L${bite(40, 127.9, small ? 127 : 127.2)}` + left + o.slice(132);
 }
 
-// 128x128 superellipse paths with bottom perforations seated on the exact curve.
-const STAMP_PATHS: Record<`${AvatarShape}${"" | "24"}`, string> = {
-  auto: buildStampAutoPath(false),
-  auto24: buildStampAutoPath(true),
-  circle: buildStampCirclePath(false),
-  circle24: buildStampCirclePath(true),
-  squircle: buildStampSquirclePath(false),
-  squircle24: buildStampSquirclePath(true),
-  square: buildStampBoxPath(false),
-  square24: buildStampBoxPath(true),
-};
+const stampPaths: Record<string, string> = {};
+function stampPath(shape: AvatarShape, small: boolean): string {
+  const key = `${shape}${small ? "24" : ""}`;
+  return stampPaths[key] ??= shape === "auto" ? buildStampAutoPath(small)
+    : shape === "circle" ? buildStampCirclePath(small)
+    : shape === "squircle" ? buildStampSquirclePath(small)
+    : buildStampBoxPath(small);
+}
 
 // Only the last full-size print per stamp is retained, even with custom palettes.
 const stampHalftones = new WeakMap<CompiledAvatar, { color: string; shape: AvatarShape; markup: string }>();
@@ -553,7 +594,10 @@ function buildStampHalftone({ item, color, shape }: ResolvedAvatar): string {
   return markup;
 }
 
-function collectUniqueKeyframes(raw: string, seen: Set<string>, out: string[]): void {
+let parsedKeyframes: WeakMap<CompiledAvatar, { raw: string; blocks: string[] }> | undefined;
+
+function parseKeyframes(raw: string): string[] {
+  const blocks: string[] = [];
   let i = 0;
   while (i < raw.length) {
     const start = raw.indexOf("@keyframes", i);
@@ -565,12 +609,24 @@ function collectUniqueKeyframes(raw: string, seen: Set<string>, out: string[]): 
       if (raw[j] === "{") depth++;
       else if (raw[j] === "}" && --depth === 0) { end = j; break; }
     }
-    const block = raw.slice(start, end + 1);
+    blocks.push(raw.slice(start, end + 1));
+    i = end + 1;
+  }
+  return blocks;
+}
+
+function collectUniqueKeyframes(item: CompiledAvatar, raw: string, seen: Set<string>, out: string[]): void {
+  const cache = parsedKeyframes ??= new WeakMap();
+  let parsed = cache.get(item);
+  if (!parsed || parsed.raw !== raw) {
+    parsed = { raw, blocks: parseKeyframes(raw) };
+    cache.set(item, parsed);
+  }
+  for (const block of parsed.blocks) {
     if (!seen.has(block)) {
       seen.add(block);
       out.push(block);
     }
-    i = end + 1;
   }
 }
 
@@ -580,8 +636,12 @@ interface BodyVariants {
   framed?: CompiledTemplate;
   framedCircle?: CompiledTemplate;
   framedBox?: CompiledTemplate;
+  collars?: Record<string, CompiledTemplate>;
   bloomRecolored?: CompiledTemplate;
 }
+
+// Painted frame petals stay sharp up to this size on a 2x screen.
+const isSmall = (size?: number | string) => Number(size) <= 64;
 
 const bodyTemplateCache = new WeakMap<CompiledAvatar, BodyVariants>();
 const BLOOM_STOP_RE = /stop-color="(#[\da-f]{6})"(?: stop-opacity="([\d.]+)")?/gi;
@@ -609,16 +669,35 @@ function recolorBloomStops(markup: string): string {
   });
 }
 
-function getBodyTemplate({ item, shape, inkColor }: ResolvedAvatar, isBoxFramed: boolean): CompiledTemplate {
+function getBodyTemplate({ item, shape, inkColor }: ResolvedAvatar, isBoxFramed: boolean, size?: number | string): CompiledTemplate {
   let variants = bodyTemplateCache.get(item);
   if (!variants) bodyTemplateCache.set(item, variants = Object.create(null) as BodyVariants);
-  if (item.framedBody && shape !== "auto") {
+  if (item.shapes) {
+    // The skin follows the edge of each shape, so every shape has its own painting.
+    // Without a tint the filter token compiles to "none", so the painting renders untouched.
+    const key = inkColor ? `${shape}-t` : shape;
+    const art = shape === "auto" ? item.body : inkColor ? `<g filter="__TINT__">${item.shapes[shape]}</g>` : item.shapes[shape];
+    return (variants.collars ??= {})[key] ??= compileTemplate((inkColor ? item.framedFill : "") + art);
+  }
+  if (shape === "auto") {
+    return item.pack === "bloom" && inkColor
+      ? variants.bloomRecolored ??= compileTemplate(recolorBloomStops(item.body))
+      : variants.base ??= compileTemplate(item.body);
+  }
+  if (item.collars) {
+    const petals = isSmall(size) ? "painted" : "drawn";
+    // More petals fill the shape behind the flower. They stay put while it sways.
+    return (variants.collars ??= {})[`${shape}-${petals}`] ??= compileTemplate(
+      `${item.framePetals![petals]}${item.framedFill}${item.collars[shape]}<g transform="translate(50 50) scale(${isBoxFramed ? 0.8 : 0.78}) translate(-50 -50)">${item.body}</g>`
+    );
+  }
+  if (item.framedBody) {
     return variants.framed ??= compileTemplate(item.framedBody);
   }
   if (item.pack === "bloom" && inkColor) {
     return variants.bloomRecolored ??= compileTemplate(recolorBloomStops(item.body));
   }
-  const framed = item.pack === "profiles" && shape !== "auto";
+  const framed = item.pack === "profiles";
   const hair = framed && isBoxFramed && item.framedHair;
   if (hair || (framed && item.hideHeadwearOnFramed)) {
     const key = hair ? "framedBox" : "framedCircle";
@@ -670,7 +749,7 @@ export function buildAvatarStylesheet(
     }
     const rootSel = `[data-wf-id="${item.id}"]`;
     if (item.baseRules) parts.push(item.baseRules.replaceAll("{R}", rootSel));
-    if (wantsAnim && item.keyframes) collectUniqueKeyframes(item.keyframes, seenKeyframes, keyframes);
+    if (wantsAnim && item.keyframes) collectUniqueKeyframes(item, item.keyframes, seenKeyframes, keyframes);
     if (wantsAnim && item.animRules) {
       animBlocks.push(item.animRules.replaceAll("{S}", rootSel));
     }
@@ -704,7 +783,12 @@ export function buildAvatarStylesheet(
     for (const pack of packs) {
       if (usesTilt(pack)) parts.push(faceInteractiveCss(`[data-wf-pack="${pack}"]`, true));
     }
-    if ([...packs].some(pack => pack !== "profiles" && pack !== "stamps")) parts.push(POP_KEYFRAME_BLOCKS);
+    if ([...packs].some(pack => pack !== "profiles" && pack !== "stamps" && !isPlant(pack))) parts.push(POP_KEYFRAME_BLOCKS);
+    for (const pack of ["petals", "fruits"] as const) {
+      if (packs.has(pack)) parts.push(petalsInteractiveCss(`[data-wf-pack="${pack}"]`));
+    }
+    if (packs.has("orcs")) parts.push(orcsRoarCss('[data-wf-pack="orcs"]'));
+    if (packs.has("petals") || packs.has("fruits")) parts.push(PETALS_OPEN_KEYFRAMES);
     if (packs.has("stamps")) parts.push(stampsInteractiveCss('[data-wf-pack="stamps"]') + STAMP_PRESS_KEYFRAMES);
     if (packs.has("profiles") && options.profileReactionCss) {
       parts.push(
@@ -745,9 +829,11 @@ export function buildAvatarSvg(
   const reaction = item.pack === "profiles" ? (options.reaction ?? null) : null;
   const isBoxFramed = shape === "squircle" || shape === "square";
 
-  const baseToken = options.idPrefix
-    ? options.idPrefix.replace(ID_UNSAFE_RE, "")
-    : `wf-${frameHash(resolved).toString(36)}`;
+  const idPrefix = options.idPrefix;
+  const baseToken = idPrefix
+    ? ID_UNSAFE_RE.test(idPrefix) ? idPrefix.replace(ID_UNSAFE_RE, "") : idPrefix
+    // Both petal versions may sit on one page, so their shared IDs must not collide.
+    : `wf-${frameHash(resolved).toString(36)}${item.framePetals && isSmall(options.size) ? "-s" : ""}`;
   const uniqueToken = season ? `${baseToken}-${season}` : baseToken;
   const frameClipId = `${uniqueToken}-frame`;
 
@@ -755,6 +841,8 @@ export function buildAvatarSvg(
     ? `<path fill="${color}" d="${item.blobPath}"/>`
     : "";
 
+  // A palette color re-dyes these textures. Without one they keep their own pigments.
+  const tinted = isSeasonless(item.pack) && inkColor;
   let framedFill = isBoxFramed && item.framedFill ? item.framedFill : "";
   let stampHalftone = "";
   let stampContour = "";
@@ -791,8 +879,7 @@ export function buildAvatarSvg(
     rimFill = rim ? `fill="${rim}"` : 'fill="#000000" opacity="0.36"';
   } else if (item.pack === "stamps") {
     const isStampSmall = typeof options.size === "number" && options.size <= 28;
-    const pathKey = `${shape}${isStampSmall ? "24" : ""}` as `${AvatarShape}${"" | "24"}`;
-    clipShape = `<path id="${uniqueToken}-s" d="${STAMP_PATHS[pathKey]}"/>`;
+    clipShape = `<path id="${uniqueToken}-s" d="${stampPath(shape, isStampSmall)}"/>`;
     if (season) {
       stampContour = `<use href="#${uniqueToken}-s" fill="none" stroke="#222248" stroke-opacity="0.25" stroke-width="${isStampSmall ? 3 : 1.6}"/>`;
     } else {
@@ -804,7 +891,7 @@ export function buildAvatarSvg(
     }
   }
 
-  const body = renderTemplate(getBodyTemplate(resolved, isBoxFramed), [
+  const body = renderTemplate(getBodyTemplate(resolved, isBoxFramed, options.size), [
     blobMarkup,
     color,
     color,
@@ -817,10 +904,15 @@ export function buildAvatarSvg(
     stampHalftone,
     stampContour,
     rimFill,
-    inkColor ? `url(#${uniqueToken}-color)` : "none",
+    tinted ? `url(#${uniqueToken}-color)` : "none",
   ]);
 
   let innerMarkup = body;
+  // Square fruit art already fills the clipping viewport exactly, so a clipPath only adds raster work.
+  if (item.shapes && shape !== "auto" && shape !== "square") innerMarkup = wrapClip(frameClipId, frameElement(shape, 100), body);
+  if (isPlant(item.pack) && backdropColor) {
+    innerMarkup = frameElement(shape, 100, backdropColor) + (shape === "auto" ? `<g transform="translate(50 50) scale(0.88) translate(-50 -50)">${innerMarkup}</g>` : innerMarkup);
+  }
   if (item.pack === "doodles") {
     if (shape === "auto") {
       if (backdropColor) innerMarkup = frameElement(shape, 100, backdropColor) + `<g transform="translate(7 7) scale(0.86)">${body}</g>`;

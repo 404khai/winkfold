@@ -1,0 +1,28 @@
+/* The form sits in the middle of the space between the nav and the tulips. */
+body:has(.wf-newsletter-page) { display: flex; flex-direction: column; min-height: 100dvh; }
+.wf-newsletter-page { display: flex; flex: 1; flex-direction: column; padding: 24px 20px 0; overflow-x: clip; }
+/* The top padding balances the empty status line, so the visible part is what gets centered. */
+.wf-newsletter-page .wf-signup { margin-block: auto; padding-top: 36px; }
+.wf-newsletter-page .wf-signup + .wf-flower-bed { flex: none; margin-top: 24px; }
+
+/* The form has the page to itself here, so it runs larger than in the Library. */
+.wf-newsletter-page .wf-signup h1 { font-size: clamp(2rem, 1.1rem + 4vw, 3.5rem); line-height: 1.08; }
+.wf-newsletter-page .wf-signup > p:not(.wf-signup-status) { max-width: 34rem; margin-top: 14px; font-size: clamp(1rem, 0.93rem + 0.35vw, 1.1875rem); }
+@media (min-width: 640px) and (min-height: 600px) {
+  .wf-newsletter-page .wf-signup-faces { --face: 92px; height: calc(var(--face) * 0.68 + 33px); margin: 36px 0 -33px; }
+  .wf-newsletter-page .wf-signup form { width: 520px; height: 66px; padding: 6px 7px 8px; }
+  .wf-newsletter-page .wf-signup input { padding-left: 22px; font-size: 1.125rem; }
+  .wf-newsletter-page .wf-signup button { min-width: 128px; font-size: 1rem; }
+  .wf-newsletter-page .wf-signup .wf-signup-status { font-size: 0.875rem; }
+}
+
+/* The text and the form rise in one after another, then the faces pop up and the tulips grow. */
+@media (prefers-reduced-motion: no-preference) {
+  .wf-newsletter-page .wf-signup :is(h1, p, form) { animation: wf-newsletter-appear 560ms var(--ease-out) backwards; }
+  .wf-newsletter-page .wf-signup h1 + p { animation-delay: 80ms; }
+  .wf-newsletter-page .wf-signup form { animation-delay: 160ms; }
+  /* The faces wait until the pill is solid, or they would show through it. */
+  .wf-newsletter-page .wf-signup-faces { animation: wf-newsletter-fade 200ms 400ms ease-out backwards; }
+}
+@keyframes wf-newsletter-appear { from { opacity: 0; transform: translateY(14px); } }
+@keyframes wf-newsletter-fade { from { opacity: 0; } }

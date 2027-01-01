@@ -6,7 +6,7 @@ import { PACKS } from "@/lib/avatar-packs";
 import ThemeProvider from "@/components/theme-provider";
 import SiteNav from "@/components/site-nav";
 import TracwellAnalytics from "@/components/tracwell-analytics";
-import { getGitHubStars } from "@/lib/github";
+import { getGitHubStars } from "@/lib/github-stars";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { AUTHOR_NAME, AUTHOR_URL, SITE_NAME, SITE_URL, X_HANDLE } from "@/lib/site";
 import "./globals.css";

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" data-avatar="orcs-skab" data-skin="#2CB5A0" data-edge="#0C6E6E" data-frame="translate(-7.2 -0.34) scale(1.144)">
+  <title>Skab</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      [data-avatar="orcs-skab"] [data-part="mohawk"] { transform-box:fill-box; transform-origin:50% 100%; animation:orcs-skab-mohawk 4.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-skab-mohawk { 0%,14%,72%,100%{transform:none}24%,48%{transform:scale(1.04,1.12)}36%,60%{transform:scale(.98,.9)} }
+      [data-avatar="orcs-skab"] [data-part="body"] { transform-box:fill-box; transform-origin:50% 100%; animation:orcs-skab-body 4.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-skab-body { 0%,14%,72%,100%{transform:none}24%,48%{transform:rotate(-3deg)}36%,60%{transform:rotate(3deg)} }
+      [data-avatar="orcs-skab"] [data-part="gaze"] { transform-box:fill-box; transform-origin:center; animation:orcs-skab-gaze 4.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-skab-gaze { 0%,74%,96%,100%{transform:none}80%,90%{transform:translateX(-5px)} }
+      [data-avatar="orcs-skab"] [data-part="eyes"] { transform-box:fill-box; transform-origin:center; animation:orcs-skab-eyes 4.6s cubic-bezier(.37,0,.22,1) infinite }
+      @keyframes orcs-skab-eyes { 0%,8%,12.5%,76%,80.5%,100%{transform:none}10%,78%{transform:scaleY(.08)} }
+    }
+  </style>
+  <defs><path id="wf-orcs-skab-1" d="M28 34L18 10L36 16L40 -2L52 12L64 -2L66 16L83 10L72 34Z"/><path id="wf-orcs-skab-2" d="M68 42C80 36 90 26 96 10C104 34 96 56 74 66Z"/><path id="wf-orcs-skab-3" d="M50 22C72 22 82 32 82 52C82 70 82 88 50 88C18 88 18 70 18 52C18 32 28 22 50 22Z"/><path id="wf-orcs-skab-4" d="M67.5 72.5C67.5 62.6 68.5 55.3 72.2 49.6Q74 48.2 75.6 50C81.8 54.9 83.4 63.7 80.5 72.5Z"/><path id="wf-orcs-skab-5" d="M7 78C6 68 14 66 24 70C44 76 62 72 80 62C90 58 95 66 94 76C92 92 74 97 50 97C26 97 9 92 7 78Z"/></defs>
+  <g transform="translate(6 6.5) scale(0.88)">
+    <g data-part="body">
+      <g data-part="mohawk"><g transform="translate(.6 1.6)" fill="#CB321F" stroke="#CB321F" stroke-width="4.6" stroke-linejoin="round"><use href="#wf-orcs-skab-1"/></g><g fill="#FF6519"><use href="#wf-orcs-skab-1"/></g></g><g data-edge="head" transform="translate(.6 1.6)" fill="#0C6E6E" stroke="#0C6E6E" stroke-width="4.6" stroke-linejoin="round"><g data-part="ear"><use href="#wf-orcs-skab-2"/></g><g transform="translate(100 0) scale(-1 1)"><g data-part="ear"><use href="#wf-orcs-skab-2"/></g></g><use href="#wf-orcs-skab-3"/></g><g fill="#2CB5A0"><g data-part="ear"><use href="#wf-orcs-skab-2"/></g><g transform="translate(100 0) scale(-1 1)"><g data-part="ear"><use href="#wf-orcs-skab-2"/></g></g><use href="#wf-orcs-skab-3"/></g>
+      <g data-part="face"><g data-part="eyes"><ellipse cx="37" cy="46" rx="13" ry="13" fill="#FFFFFF"/><ellipse cx="64" cy="48" rx="10" ry="10" fill="#FFFFFF"/><g data-part="gaze"><circle cx="40" cy="48" r="6" fill="#18161B"/><circle cx="64" cy="49" r="5" fill="#18161B"/></g><clipPath id="wf-orcs-skab-lids"><ellipse cx="37" cy="46" rx="14.2" ry="14.2"/><ellipse cx="64" cy="48" rx="11.2" ry="11.2"/></clipPath><g clip-path="url(#wf-orcs-skab-lids)"><path d="M22.8 31.8H75.2L75.2 30L51.1 30L51 48L22.8 48Z" fill="#2CB5A0"/></g></g></g>
+      <g data-part="jaw"><g data-part="tusks"><g transform="translate(.6 1.6)" fill="#0C6E6E" stroke="#0C6E6E" stroke-width="4.6" stroke-linejoin="round"><use href="#wf-orcs-skab-4"/></g><g fill="#FFF3D6"><use href="#wf-orcs-skab-4"/></g></g><g data-edge="jaw" transform="translate(.5 .9)" fill="#0C6E6E" stroke="#0C6E6E" stroke-width="6" stroke-linejoin="round"><use href="#wf-orcs-skab-5"/></g><g fill="#2CB5A0"><use href="#wf-orcs-skab-5"/></g></g>
+    </g>
+  </g>
+</svg>

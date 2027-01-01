@@ -25,9 +25,9 @@ Drop-in animated, interactive, deterministic SVG avatars for React, React Server
 
 - **Zero runtime dependencies** - pure inline SVG, works in Next.js App Router (RSC + SSR), Vite, Remix, Astro, Vue, Svelte, plain HTML, and Node/Edge.
 - **Drop-in `boring-avatars` API** - `name`, `size`, `variant`, `colors`, `square`, `title`, plus `shape`, `motion`, `interactive`, `reaction`, and `src` photo-with-fallback.
-- **183 handcrafted avatars** - **Doodles** (20), **Blocks** (26), **Profiles** (32), **Bloom** (8), **Stamps** (16), **Pixels** (16), **Blots** (20), **Bauhaus** (25), and **Planets** (20). Bloom uses hand-painted gradients; Stamps uses perforated paper silhouettes with contrast-safe ink; Pixels uses crisp-edge pixel art. Blots uses minimal ink faces with individual expression loops.
-- **Interactive micro-delight & keyboard a11y** - cursor eye-tracking on `blocks` and `stamps`, ink-press click beats on `stamps`, click/hover/keyboard reactions (`delight`, `curious`, `sleepy`) on `profiles`, playful face tilt on `doodles`, `bloom`, `pixels`, `blots`, `bauhaus`.
-- **Tree-shakeable subpaths & first-class strict CSP** - import only `/blocks`, `/doodles`, `/profiles`, `/bloom`, `/stamps`, `/pixels`, `/blots`, `/bauhaus`, `/planets` (each with its own `*AvatarGroup`), `/server` (0 KB client JS), `/web`, `/styles.css`, or zero-React `/core`.
+- **239 handcrafted avatars** - **Doodles** (20), **Blocks** (26), **Profiles** (32), **Bloom** (8), **Stamps** (16), **Pixels** (16), **Blots** (20), **Bauhaus** (25), **Planets** (20), **Petals** (12), **Fruits** (20), and **Orcs** (24). Bloom uses hand-painted gradients; Stamps uses perforated paper silhouettes with contrast-safe ink; Pixels uses crisp-edge pixel art. Blots uses minimal ink faces with individual expression loops.
+- **Interactive micro-delight & keyboard a11y** - cursor eye-tracking on `blocks` and `stamps`, ink-press click beats on `stamps`, click/hover/keyboard reactions (`delight`, `curious`, `sleepy`) on `profiles`, playful face tilt on `doodles`, `bloom`, `pixels`, `blots`, `bauhaus`, `orcs`, and a tusk flash when you click an orc.
+- **Tree-shakeable subpaths & first-class strict CSP** - import only `/blocks`, `/doodles`, `/profiles`, `/bloom`, `/stamps`, `/pixels`, `/blots`, `/bauhaus`, `/planets`, `/petals`, `/fruits`, `/orcs` (each with its own `*AvatarGroup`), `/server` (0 KB client JS), `/web`, `/styles.css`, or zero-React `/core`.
 
 ## Installation
 
@@ -122,6 +122,57 @@ import { PlanetsAvatar } from "@winkfold/avatars/planets";
 
 Use `variant="planets"` for a seeded choice or `/api/avatar?avatar=planets/viridian&shape=square` for a URL. The SVG embeds JPEG texture layers. Inline use requires `img-src data:` under a restrictive Content Security Policy.
 
+## Orcs
+
+The 24 orcs are flat vector cutouts with tusks, big jaws and their own idle habits: Krag roars, Snorl snores in his helmet and Mopp peeks out from under his hair. With `auto` the head is loose on a transparent background. With `circle`, `squircle` or `square` the skin fills the shape and the face grows to fit, so there is no backdrop.
+
+```tsx
+import { OrcsAvatar } from "@winkfold/avatars/orcs";
+
+<OrcsAvatar avatar="orcs/krag" shape="squircle" size={64} motion="auto" interactive />
+```
+
+Use `variant="orcs"` for a seeded choice or `/api/avatar?avatar=orcs/stew&shape=circle` for a URL. Orcs ignore `season`. Pass `colors` to change the skin. `background` recolors the skin-edged lines in a shape, or adds a circle behind the loose head. Tuft, Ruk, Boggit, Hexa and Nib have no such lines, so in a shape it does not change them.
+
+## Petals
+
+Petals has 12 flowers, modeled petal by petal, path-traced so light passes through them, then finished with drawn petal edges and highlights. With `auto` the flower is loose on a transparent background. With `circle`, `squircle` or `square` more petals grow out from behind the flower until they fill the shape, so there is no backdrop and no border.
+
+```tsx
+import { PetalsAvatar } from "@winkfold/avatars/petals";
+
+<PetalsAvatar avatar="petals/cosmos" shape="squircle" size={64} motion="auto" />
+```
+
+Use `variant="petals"` for a seeded choice or `/api/avatar?avatar=petals/lily&shape=square` for a URL. Petals ignore `season`. Pass `colors` to recolor a flower, or `background` to put a color behind it. Like Planets, the SVG embeds JPEG textures, so inline use requires `img-src data:` under a restrictive Content Security Policy.
+
+## Fruits
+
+Fruits has 20 painted fruit and vegetable slices, each with its own motion: citrus segments shift, seeds jostle and onion rings ripple. With `auto` the slice is loose on a transparent background. With `circle`, `squircle` or `square` the skin follows the edge of the shape, so there is no backdrop.
+
+```tsx
+import { FruitsAvatar } from "@winkfold/avatars/fruits/server";
+
+<FruitsAvatar avatar="fruits/kiwi" shape="squircle" size={64} />
+```
+
+The paintings are too large to load with every other pack, so Fruits has its own imports:
+
+- `@winkfold/avatars/fruits/server` renders static or looping avatars in Server Components without client JavaScript.
+- `@winkfold/avatars/fruits/kiwi` includes just Kiwi in all four shapes, about 74 KiB gzipped with interaction. Replace `kiwi` with any fruit slug. Each single-fruit entry also exports `renderFruitsSvg`.
+- `@winkfold/avatars/fruits` includes all 20 interactive slices and groups, about 849 KiB gzipped. Use it when choosing a fruit by name or ID at runtime.
+- `/api/avatar?avatar=fruits/kiwi&shape=square` returns a self-contained SVG for one shape.
+
+```tsx
+import Kiwi from "@winkfold/avatars/fruits/kiwi";
+
+<Kiwi shape="squircle" size={64} interactive />
+```
+
+The shared `Avatar`, `<winkfold-avatar>` and `renderAvatarSvg` don't include Fruits. Passing them `avatar="fruits/kiwi"` picks a face from another pack. Fruits ignores `season`. Pass `colors` to recolor a slice, or `background` to put a color behind it. The SVG embeds WebP textures, so inline use requires `img-src data:` under a restrictive Content Security Policy.
+
+For strict CSP, import `@winkfold/avatars/styles/fruits.css`. It isn't part of `styles.css`.
+
 ## Bauhaus
 
 The 25 Bauhaus characters have a shaded edge and a transparent background with `shape="auto"`. Choose `circle`, `squircle` or `square` for a portrait with a shaded lower rim. Set `colors` for the primary color and `background` to override the second tone. The rim automatically picks up a third shade from that tone. In `auto`, a custom background adds a circle behind the silhouette.
@@ -177,7 +228,7 @@ For one pack, switch to its named component and remove the old `variant` prop. F
 | `boring-avatars` | `@winkfold/avatars` | Notes |
 | --- | --- | --- |
 | `name`, `size`, `colors`, `title` | `name`, `size`, `colors`, `title` | Drop-in compatible (`colors="boring"` matches the default `boring-avatars` palette). |
-| `variant` (`marble`, `beam`, `pixel`, `sunset`, `ring`, `bauhaus`) | `variant` (`all`, `doodles`, `blocks`, `profiles`, `bloom`, `stamps`, `pixels`, `blots`, `bauhaus`, `planets`) | Defaults to `"all"` (Doodles + Blocks + Profiles). |
+| `variant` (`marble`, `beam`, `pixel`, `sunset`, `ring`, `bauhaus`) | `variant` (`all`, `doodles`, `blocks`, `profiles`, `bloom`, `stamps`, `pixels`, `blots`, `bauhaus`, `planets`, `petals`, `orcs`) | Defaults to `"all"` (Doodles + Blocks + Profiles). |
 | `square` | `square` or `shape` | `square={true}` → `"square"`, `square={false}` → `"circle"`, omitted → `"auto"`. |
 | - | `avatar="blocks/sunny-grin"` | Pin a specific character by ID or slug. |
 | - | `motion`, `interactive`, `reaction`, `src`, `embedStyles`, `nonce` | Animation, micro-interactions, photo fallback, and strict-CSP controls. |
@@ -235,6 +286,9 @@ import { PixelsAvatar, PixelsAvatarGroup } from "@winkfold/avatars/pixels";
 import { BlotsAvatar, BlotsAvatarGroup } from "@winkfold/avatars/blots";
 import { BauhausAvatar, BauhausAvatarGroup } from "@winkfold/avatars/bauhaus";
 import { PlanetsAvatar, PlanetsAvatarGroup } from "@winkfold/avatars/planets";
+import { PetalsAvatar, PetalsAvatarGroup } from "@winkfold/avatars/petals";
+import { OrcsAvatar, OrcsAvatarGroup } from "@winkfold/avatars/orcs";
+import { FruitsAvatar, FruitsAvatarGroup } from "@winkfold/avatars/fruits/server";
 import { Avatar } from "@winkfold/avatars/server";
 import { defineWinkfoldAvatar, mountAvatar } from "@winkfold/avatars/web";
 import { renderAvatarSvg, renderAvatarDataUri, buildAvatarStylesheet } from "@winkfold/avatars/core";
@@ -247,4 +301,4 @@ import { renderAvatarSvg, renderAvatarDataUri, buildAvatarStylesheet } from "@wi
 
 ## Artwork Provenance & License
 
-Both the source code and all 183 bundled SVG avatars are original artwork created for Winkfold by Aditya (`adityakodez`) and licensed under [MIT](./LICENSE) (see [NOTICE](./NOTICE)).
+Both the source code and all 239 bundled SVG avatars are original artwork created for Winkfold by Aditya (`adityakodez`) and licensed under [MIT](./LICENSE) (see [NOTICE](./NOTICE)).

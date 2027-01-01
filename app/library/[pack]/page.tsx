@@ -1,24 +1,26 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ALL_AVATAR_ART } from "@winkfold/avatars/art";
 import catalog from "@winkfold/avatars/catalog";
-import CodeBlock from "@/components/code-block";
-import GardenIllustration from "@/components/garden-illustration";
+import ServerCodeBlock from "@/components/server-code-block";
 import IntentLink from "@/components/intent-link";
 import JsonLd from "@/components/json-ld";
+import PoppyField from "@/components/poppy-field";
 import { SponsorSlot } from "@/components/sponsor-pill";
 import LibrarySessionPage from "@/components/library-session-page";
 import LibraryShapeDock from "@/components/library-shape-dock";
-import { PackCharacterGrid, PackShelf, PackZipButton } from "@/components/pack-library-view";
+import PackShelfTrack from "@/components/pack-shelf-track";
+import { PackCharacterGrid, PackZipButton } from "@/components/pack-library-view";
 import { packageName, packageVersion } from "@/lib/avatar-package";
-import { PACKS, avatarAnchorId, findAvatarPack } from "@/lib/avatar-packs";
+import { LIBRARY_PACKS, PACKS, avatarAnchorId, findAvatarPack } from "@/lib/avatar-packs";
+import { packGridSsrKey } from "@/lib/pack-grid-client";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { AUTHOR_URL, GITHUB_URL, SITE_URL } from "@/lib/site";
 import { hasSponsorProduct } from "@/lib/sponsor-placements";
 import { getInitialLibrarySession } from "@/lib/library-session-server";
 import { getLiveSponsors } from "@/lib/sponsor-store";
 import { isSponsorActive } from "@/lib/title-sponsor";
-import "../library.css";
+import "../pack-docs.css";
+import "../pack-detail.css";
 
 export const revalidate = 300;
 export const dynamicParams = false;
@@ -45,13 +47,6 @@ export async function generateMetadata({
   });
 }
 
-const CROPS = [
-  { id: "climbing-peas", x: 61, y: 62, rootX: 61 }, { id: "pea-pods", x: 136, y: 91, rootX: 123 },
-  { id: "alpine-strawberries", x: 232, y: 104, rootX: 220 }, { id: "strawberry-runner", x: 316, y: 115, rootX: 295 },
-  { id: "young-carrot", x: 410, y: 119, rootX: 420 }, { id: "tall-carrot", x: 496, y: 81, rootX: 487 },
-  { id: "little-carrot", x: 558, y: 122, rootX: 552 },
-];
-
 function PackArrow({ direction }: { direction: "left" | "right" }) {
   return (
     <svg
@@ -74,6 +69,38 @@ function PackArrow({ direction }: { direction: "left" | "right" }) {
   );
 }
 
+function PackShelf({ packId }: { packId: string }) {
+  return (
+    <nav className="wf-lib-pack-nav" aria-label="Avatar packs">
+      <PackShelfTrack>
+        {LIBRARY_PACKS.map((candidate) => {
+          const active = candidate.id === packId;
+          return (
+            <li key={candidate.id} className="wf-lib-pack-shelf-item">
+              <IntentLink
+                href={`/library/${candidate.id}`}
+                className="wf-lib-pack-shelf-link"
+                aria-current={active ? "page" : undefined}
+              >
+                <span className="wf-lib-pack-shelf-label-wrap">
+                  <span className="wf-lib-pack-shelf-label">{candidate.label}</span>
+                  {active && (
+                    <span className="wf-lib-pack-shelf-underline" aria-hidden="true">
+                      <svg viewBox="0 0 48 7" preserveAspectRatio="none">
+                        <path fill="currentColor" d="M1 1.5C14 4.3 32 3.8 46.4.6c1.4-.3 1.9 1.2.6 1.9C35 8 12 8.5.6 3.2c-1.1-.5-.8-2 .4-1.7Z" />
+                      </svg>
+                    </span>
+                  )}
+                </span>
+              </IntentLink>
+            </li>
+          );
+        })}
+      </PackShelfTrack>
+    </nav>
+  );
+}
+
 export default async function PackLibraryPage({ params, searchParams }: PageProps<"/library/[pack]">) {
   const { pack: packParam } = await params;
   const pack = findAvatarPack(packParam);
@@ -85,10 +112,13 @@ export default async function PackLibraryPage({ params, searchParams }: PageProp
   ]);
   const sponsor = packSponsors[pack.id];
   const activeSponsor = isSponsorActive(sponsor) ? sponsor : undefined;
-  const subpathSnippet = `import { ${pack.component} } from "${packageName}/${pack.id}";
+  // Name-based selection needs the whole pack, so render Fruits on the server.
+  const isFruits = pack.id === "fruits";
+  const subpath = isFruits ? "fruits/server" : pack.id;
+  const subpathSnippet = `import { ${pack.component} } from "${packageName}/${subpath}";
 
 export function UserAvatar({ name }: { name: string }) {
-  return <${pack.component} name={name} size={48} shape="circle" interactive />;
+  return <${pack.component} name={name} size={48} shape="circle"${isFruits ? "" : " interactive"} />;
 }`;
 
   const apiPath = `/api/avatar?name=Maria+Mitchell&variant=${pack.id}&shape=circle&size=96`;
@@ -134,6 +164,10 @@ export function UserAvatar({ name }: { name: string }) {
   return (
     <LibrarySessionPage className="wf-docs wf-lib-pack-page" {...session}>
       <JsonLd data={jsonLd} />
+      <noscript>
+        {/* eslint-disable-next-line @next/next/no-css-tags */}
+        <link rel="stylesheet" href="/library/avatar-styles.css" />
+      </noscript>
 
       <IntentLink href="/library" className="wf-lib-pack-back">
         <PackArrow direction="left" />
@@ -153,11 +187,10 @@ export function UserAvatar({ name }: { name: string }) {
         </div>
         <p className="wf-docs-summary">{pack.shortSummary}</p>
         <div className="wf-lib-pack-head">
-          {(activeSponsor || hasSponsorProduct(pack.id)) && (
+          {!activeSponsor && hasSponsorProduct(pack.id) && (
             <SponsorSlot
-              sponsor={sponsor}
               href={`/sponsor/checkout/${pack.id}`}
-              label={activeSponsor ? "Sponsored by" : ""}
+              label=""
               placeholder="Your brand"
               hint={`Sponsor ${pack.label} · $9 / month`}
               variant="bare"
@@ -171,9 +204,10 @@ export function UserAvatar({ name }: { name: string }) {
         <section className="wf-docs-section" aria-labelledby="pack-characters">
           <h2 id="pack-characters" className="wf-docs-section-title">Characters</h2>
           <PackCharacterGrid
+            key={packGridSsrKey(pack.id, activeSponsor)}
             packId={pack.id}
             packLabel={pack.label}
-            firstIndex={ALL_AVATAR_ART.findIndex(item => item.pack === pack.id)}
+            firstIndex={catalog.findIndex(item => item.pack === pack.id)}
             sponsor={activeSponsor}
           />
         </section>
@@ -182,17 +216,17 @@ export function UserAvatar({ name }: { name: string }) {
           <div className="wf-docs-section-header">
             <h2 id="pack-react" className="wf-docs-section-title">Use {pack.label}</h2>
             <p className="wf-docs-lead">
-              Import just this pack from <code>{packageName}/{pack.id}</code>. See the <IntentLink href="/docs" className="wf-docs-link">docs</IntentLink> for Server Components and strict CSP, or use the <a href={apiPath} className="wf-docs-link">/api/avatar</a> endpoint.
+              {isFruits ? <>Render on the server from <code>{packageName}/{subpath}</code> with zero avatar JavaScript. For tilt and clicks, use <code>{packageName}/fruits/kiwi</code> for one fruit or <code>{packageName}/fruits</code> for all 20 ({pack.bundleSize}).</> : <>Import just this pack from <code>{packageName}/{pack.id}</code>.</>} See the <IntentLink href="/docs" className="wf-docs-link">docs</IntentLink> for Server Components and strict CSP, or use the <a href={apiPath} className="wf-docs-link">/api/avatar</a> endpoint.
             </p>
           </div>
-          <CodeBlock language="tsx" code={subpathSnippet} />
+          <ServerCodeBlock language="tsx" code={subpathSnippet} />
         </section>
 
         <PackShelf packId={pack.id} />
       </div>
 
       <div className="wf-lib-pack-garden">
-        <GardenIllustration source="/library-kitchen-garden.svg" viewBox="0 0 600 154" plants={CROPS} foreground="runners-and-snail" />
+        <PoppyField />
       </div>
       <LibraryShapeDock activePackId={pack.id} packSponsors={packSponsors} />
     </LibrarySessionPage>

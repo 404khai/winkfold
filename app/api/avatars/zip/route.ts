@@ -7,6 +7,8 @@ import {
   BLOTS_AVATARS,
   BAUHAUS_AVATARS,
   PLANETS_AVATARS,
+  PETALS_AVATARS,
+  ORCS_AVATARS,
   DOODLES_AVATARS,
   PIXELS_AVATARS,
   PROFILES_AVATARS,
@@ -21,12 +23,12 @@ import {
   type Season,
 } from "@winkfold/avatars/core";
 import { PUBLIC_CORS_HEADERS, VALID_SHAPES, VALID_VARIANTS, corsPreflight, matchesIfNoneMatch, parseColorsParam, parseSeasonParam, parseSizeParam } from "@/lib/avatar-api";
+import { isSeasonless } from "@/lib/avatar-engine";
 import { LruCache } from "@/lib/lru-cache";
 import { createZip, type ZipEntryInput, type ZipIndex } from "@/lib/zip";
 
 type ZipPackParam = AvatarPack | "all";
-const PACK_POOLS: Record<ZipPackParam, readonly CompiledAvatar[]> = {
-  all: ALL_AVATARS,
+const SHARED_PACK_POOLS: Record<Exclude<ZipPackParam, "all" | "fruits">, readonly CompiledAvatar[]> = {
   doodles: DOODLES_AVATARS,
   blocks: BLOCKS_AVATARS,
   profiles: PROFILES_AVATARS,
@@ -36,12 +38,21 @@ const PACK_POOLS: Record<ZipPackParam, readonly CompiledAvatar[]> = {
   blots: BLOTS_AVATARS,
   bauhaus: BAUHAUS_AVATARS,
   planets: PLANETS_AVATARS,
+  petals: PETALS_AVATARS,
+  orcs: ORCS_AVATARS,
 };
+
+async function getPackItems(pack: ZipPackParam): Promise<readonly CompiledAvatar[]> {
+  if (pack === "fruits") return (await import("@winkfold/avatars/fruits/server")).FRUITS_AVATARS;
+  if (pack === "all") return [...ALL_AVATARS, ...(await import("@winkfold/avatars/fruits/server")).FRUITS_AVATARS];
+  return SHARED_PACK_POOLS[pack];
+}
 
 const libraryArchives = new LruCache<string, { bytes: Buffer<ArrayBuffer>; etag: string; index?: ZipIndex }>(64);
 
 function buildArchive(
   pack: ZipPackParam,
+  items: readonly CompiledAvatar[],
   shape: AvatarShape,
   size: number,
   colors?: readonly string[] | PaletteName,
@@ -49,7 +60,6 @@ function buildArchive(
   season?: Season,
   cacheSuffix?: string
 ) {
-  const items = PACK_POOLS[pack];
   const entries: ZipEntryInput[] = new Array(items.length * 2);
   let sourcePack: ZipPackParam | undefined;
   let source: ZipIndex | undefined;
@@ -63,7 +73,10 @@ function buildArchive(
     const sibling = pack === "all" ? item.pack : "all";
     if (cacheSuffix && sibling !== sourcePack) {
       sourcePack = sibling;
-      source = libraryArchives.get(`winkfold-${sibling}${cacheSuffix}`)?.index;
+      const siblingSuffix = isSeasonless(sibling) && season
+        ? cacheSuffix.replace(`-${season}`, "")
+        : cacheSuffix;
+      source = libraryArchives.get(`winkfold-${sibling}${siblingSuffix}`)?.index;
     }
     if (source) {
       const from = sibling === "all" ? `${item.pack}/` : "";
@@ -95,14 +108,14 @@ function buildArchive(
   return { bytes, etag, index };
 }
 
-export function GET(request: NextRequest) {
+export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const edition = parseSeasonParam(params.get("season"));
   if (!edition) return new Response("Invalid season", { status: 400, headers: PUBLIC_CORS_HEADERS });
   const { cacheControl } = edition;
   const rawPack = (params.get("pack") ?? params.get("variant"))?.trim().toLowerCase();
   const pack: ZipPackParam = rawPack && VALID_VARIANTS.has(rawPack as ZipPackParam) ? (rawPack as ZipPackParam) : "all";
-  const season = pack === "planets" ? undefined : edition.season;
+  const season = isSeasonless(pack) ? undefined : edition.season;
   const rawShape = params.get("shape")?.trim().toLowerCase();
   const shape: AvatarShape = rawShape && VALID_SHAPES.has(rawShape as AvatarShape) ? (rawShape as AvatarShape) : "auto";
   const size = parseSizeParam(params.get("size"), 128, 32);
@@ -112,9 +125,10 @@ export function GET(request: NextRequest) {
   const suffix = `${presetName ? `-${presetName}` : ""}${shape === "auto" ? "" : `-${shape}`}${season ? `-${season}` : ""}.zip`;
   const filename = `winkfold-${pack}${suffix}`;
   const cacheable = size === 128 && !background && (!colors || Boolean(presetName));
+  const items = await getPackItems(pack);
   const archive = cacheable
-    ? libraryArchives.getOrCreate(filename, () => buildArchive(pack, shape, size, colors, background, season, suffix))
-    : buildArchive(pack, shape, size, colors, background, season);
+    ? libraryArchives.getOrCreate(filename, () => buildArchive(pack, items, shape, size, colors, background, season, suffix))
+    : buildArchive(pack, items, shape, size, colors, background, season);
 
   const headers = {
     ...PUBLIC_CORS_HEADERS,

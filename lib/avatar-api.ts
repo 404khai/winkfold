@@ -1,9 +1,9 @@
-import type { AvatarMotion, AvatarPack, AvatarSeason, AvatarShape, AvatarVariant, PaletteName, ProfileReaction } from "@winkfold/avatars/art";
-import { SEASONS, resolveSeason } from "./avatar-engine";
+import type { AvatarMotion, AvatarPack, AvatarSeason, AvatarShape, PaletteName, ProfileReaction } from "@winkfold/avatars/art";
+import { SEASONS, isSeasonless, resolveSeason } from "./avatar-engine";
 import { PACKS } from "./avatar-packs";
 import { isLibraryPalette, paletteColors, type LibraryPalette, type PaletteSelection } from "./library-palettes";
 
-export const VALID_VARIANTS = new Set<AvatarVariant>(["all", ...PACKS.map(pack => pack.id)]);
+export const VALID_VARIANTS = new Set<AvatarPack | "all">(["all", ...PACKS.map(pack => pack.id)]);
 export const VALID_SHAPES = new Set<AvatarShape>(["auto", "circle", "squircle", "square"]);
 export const VALID_MOTIONS = new Set<AvatarMotion>(["auto", "always", "off"]);
 export const VALID_REACTIONS = new Set<ProfileReaction>(["delight", "curious", "sleepy"]);
@@ -87,7 +87,7 @@ export function buildAvatarHref({
     ...(download ? { download: "1" } : {}),
   });
   if (shape !== "auto") params.set("shape", shape);
-  if (season && !avatar.startsWith("planets/")) params.set("season", season);
+  if (season && !isSeasonless(avatar.split("/")[0])) params.set("season", season);
   if (palette !== "default") {
     if (color) params.set("colors", color);
     else {
@@ -112,6 +112,8 @@ export function matchesIfNoneMatch(header: string | null, etag: string): boolean
 
 export function buildZipHref(pack: AvatarPack | "all", shape: AvatarShape, palette: PaletteSelection): string {
   const params = new URLSearchParams({ pack });
+  // ZIPs are cached as immutable, so the full library needs a new URL whenever a pack is added.
+  if (pack === "all") params.set("v", String(PACKS.length));
   if (shape !== "auto") params.set("shape", shape);
   if (palette !== "default") params.set("palette", palette);
   return `/api/avatars/zip?${params}`;

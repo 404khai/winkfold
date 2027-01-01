@@ -20,6 +20,16 @@ type TocProps =
 export function DocsToc({ items: flatItems, groups, onActiveChange }: TocProps) {
   const items = useMemo(() => flatItems ?? groups.flatMap(group => group.links), [flatItems, groups]);
   const [activeId, setActiveId] = useState(items[0]?.id ?? "");
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    if (!groups || typeof IntersectionObserver === "undefined") return;
+    const signup = document.querySelector(".wf-docs-sections + .wf-signup");
+    if (!signup) return;
+    const observer = new IntersectionObserver(([entry]) => setHidden(entry.isIntersecting));
+    observer.observe(signup);
+    return () => observer.disconnect();
+  }, [groups]);
 
   useEffect(() => {
     const headings = items.map((item) => document.getElementById(item.id)).filter((el): el is HTMLElement => el !== null);
@@ -68,7 +78,7 @@ export function DocsToc({ items: flatItems, groups, onActiveChange }: TocProps) 
   }
 
   return (
-    <aside className="wf-docs-toc">
+    <aside className="wf-docs-toc" inert={hidden}>
       <nav className="wf-docs-toc-inner" aria-label="On this page">
         {groups ? groups.map(group => (
           <details className="wf-docs-toc-group" key={group.label} open>

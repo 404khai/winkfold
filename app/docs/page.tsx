@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-// The live demos already load this renderer. Pass avatar IDs instead of duplicating each SVG in the RSC payload.
-import Avatar from "@winkfold/avatars/art/react";
-import { BlotsAvatarGroup } from "@winkfold/avatars/blots";
+import { buildAvatarHref } from "@/lib/avatar-api";
 import { LIBRARY_PACKS } from "@/lib/avatar-packs";
 import { hasSponsorProduct } from "@/lib/sponsor-placements";
 import catalog from "@winkfold/avatars/catalog";
 import "@/app/avatar-base.css";
 import AskChatGPT from "@/components/ask-chatgpt";
 import CodeBlock from "@/components/code-block";
-import { CopyImportRow, IdentityExample, NamePlayground, SeasonExample, TeamExample, UrlApiLink, UrlApiExample } from "@/components/docs-demos";
+import { CopyImportRow, GroupExample, IdentityExample, NamePlayground, SeasonExample, TeamExample, UrlApiLink, UrlApiExample } from "@/components/docs-demos";
+import { DocsDeferredAvatar, DocsPreviewProvider } from "@/components/docs-preview";
 import { DocsToc, type DocsTocGroup } from "@/components/docs-toc";
 import DocsFaq, { buildFaqJsonLd } from "@/components/docs-faq";
 import DeferredAvatarStyles from "@/components/deferred-avatar-styles";
@@ -17,12 +16,15 @@ import LavenderField from "@/components/lavender-field";
 import IntentLink from "@/components/intent-link";
 import JsonLd from "@/components/json-ld";
 import LibrarySessionPage from "@/components/library-session-page";
+import NewsletterSignup from "@/components/newsletter-signup";
+import SignupFaces from "@/components/signup-faces";
 import { SponsorSlot } from "@/components/sponsor-pill";
 import { packageDownload, packageName } from "@/lib/avatar-package";
 import { getInitialLibrarySession } from "@/lib/library-session-server";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { AUTHOR_NAME, AUTHOR_URL, GITHUB_URL, SITE_URL } from "@/lib/site";
 import { getLiveSponsors } from "@/lib/sponsor-store";
+import { getDocsPreviewSnapshot } from "./preview-art";
 import "./docs.css";
 
 const DOCS_TITLE = "Docs - React, Next.js RSC & Avatar API";
@@ -204,7 +206,7 @@ export default async function DocsPage() {
   const [{ titleSponsor, packSponsors }, session] = await Promise.all([
     getLiveSponsors(), getInitialLibrarySession(),
   ]);
-  return (
+  const page = (
     <LibrarySessionPage className="wf-docs" {...session}>
       <JsonLd data={DOCS_JSON_LD} />
       <DeferredAvatarStyles />
@@ -294,7 +296,7 @@ export default async function DocsPage() {
 
             <div className="wf-docs-prop" id="season">
               <div className="wf-docs-prop-head"><h3 className="wf-docs-prop-title">Season</h3><span className="wf-docs-prop-default">optional</span></div>
-              <p className="wf-docs-lead">Keep the same face all year. Pick a season to pin the artwork, or use <code>auto</code> to change it on March 1, June 1, September 1 and December 1 at midnight UTC. Omit <code>season</code> for the original. Planets ignore <code>season</code> and use <code>colors</code> for the clouds and rim.</p>
+              <p className="wf-docs-lead">Keep the same face all year. Pick a season to pin the artwork, or use <code>auto</code> to change it on March 1, June 1, September 1 and December 1 at midnight UTC. Omit <code>season</code> for the original. Planets ignore <code>season</code> and use <code>colors</code> for the clouds and rim. Petals, Fruits and Orcs ignore <code>season</code> too.</p>
               <SeasonExample />
             </div>
           </div>
@@ -324,11 +326,7 @@ export default async function DocsPage() {
             <p className="wf-docs-lead">Set <code>max</code> to choose how many faces appear at first. Click <code>+N</code> to reveal the rest in the same row. Hover or focus a face to see its name. <code>avoidDuplicates</code> tries another face when two members share a character and color.</p>
           </div>
           <CodeBlock language="tsx" code={GROUP_SNIPPET} />
-          <div className="wf-docs-preview wf-docs-preview-group">
-            <div className="wf-docs-stack">
-              <BlotsAvatarGroup names={GROUP_NAMES} avoidDuplicates size={44} max={GROUP_MAX} shape="circle" interactive embedStyles={false} />
-            </div>
-          </div>
+          <GroupExample names={GROUP_NAMES} max={GROUP_MAX} />
         </section>
 
         <section className="wf-docs-section" aria-labelledby="assign-avatars">
@@ -351,13 +349,16 @@ export default async function DocsPage() {
         <section className="wf-docs-section" aria-labelledby="subpaths">
           <div className="wf-docs-section-header">
             <h2 id="subpaths" className="wf-docs-section-title">Package imports</h2>
-            <p className="wf-docs-lead">Import a single pack to keep unused collections out of your bundle.</p>
+            <p className="wf-docs-lead">Import a single pack to keep unused collections out of your bundle. Fruits has dedicated imports. Use <code>@winkfold/avatars/fruits/kiwi</code> for just Kiwi with interaction, or <code>@winkfold/avatars/fruits/server</code> for server rendering.</p>
           </div>
           <ul className="wf-docs-list">
             {SUBPATH_PACKS.map((p) => (
               <CopyImportRow key={p.id} copy={`import { ${p.comp} } from "@winkfold/avatars/${p.id}";`} meta={p.meta} sponsor={packSponsors[p.id]} sponsorHref={hasSponsorProduct(p.id) ? `/sponsor/checkout/${p.id}` : undefined} sponsorLabel={p.label}>
                 <span className="wf-docs-row-main">
-                  <Avatar avatar={p.avatar} size={28} motion="hover" embedStyles={false} />
+                  {p.id === "fruits" ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={buildAvatarHref({ avatar: p.avatar })} alt="" width={28} height={28} loading="lazy" decoding="async" />
+                  ) : <DocsDeferredAvatar avatar={p.avatar} size={28} motion="hover" />}
                   <span className="wf-docs-row-text">
                     <span className="wf-docs-row-name"><span className="wf-docs-row-prefix">@winkfold/avatars/</span>{p.id}</span>
                     <span className="wf-docs-row-desc"><code>{p.comp}</code> · {p.desc}</span>
@@ -368,7 +369,7 @@ export default async function DocsPage() {
             {EXTRA_SUBPATHS.map((row) => (
               <CopyImportRow key={row.subpath} copy={row.copy} meta={row.meta}>
                 <span className="wf-docs-row-main">
-                  <Avatar avatar={row.avatar} size={28} shape={row.shape} motion={row.motion} embedStyles={false} />
+                  <DocsDeferredAvatar avatar={row.avatar} size={28} shape={row.shape} motion={row.motion} />
                   <span className="wf-docs-row-text">
                     <span className="wf-docs-row-name"><span className="wf-docs-row-prefix">@winkfold/avatars/</span>{row.subpath}</span>
                     <span className="wf-docs-row-desc">{row.desc}</span>
@@ -384,7 +385,7 @@ export default async function DocsPage() {
             <h2 id="strict-csp" className="wf-docs-section-title">Strict CSP</h2>
             <p className="wf-docs-lead">If your Content Security Policy blocks inline styles, load the pack stylesheet and disable embedded styles. You can also pass a <code>nonce</code> to <code>WinkfoldProvider</code>.</p>
           </div>
-          <p className="wf-docs-lead">Planets embed their cloud textures in the SVG. Allow <code>data:</code> in <code>img-src</code> when using inline planets.</p>
+          <p className="wf-docs-lead">Planets, Petals and Fruits embed their textures in the SVG. Allow <code>data:</code> in <code>img-src</code> when using them inline.</p>
           <CodeBlock language="tsx" code={STRICT_CSP_SNIPPET} />
         </section>
 
@@ -401,7 +402,9 @@ export default async function DocsPage() {
           <DocsFaq items={DOCS_FAQS} />
         </section>
       </div>
+      <NewsletterSignup source="Winkfold Docs" faces={<SignupFaces />} />
       <LavenderField />
     </LibrarySessionPage>
   );
+  return <DocsPreviewProvider snapshot={getDocsPreviewSnapshot(session.initial)}>{page}</DocsPreviewProvider>;
 }

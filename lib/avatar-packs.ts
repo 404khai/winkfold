@@ -1,5 +1,8 @@
 import type { AvatarPack } from "@winkfold/avatars/core";
 
+/** Packs the shared `Avatar` can draw. Fruits is only available from its own import. */
+export type SharedPack = Exclude<AvatarPack, "fruits">;
+
 export interface PackMeta {
   readonly id: AvatarPack;
   readonly label: string;
@@ -153,9 +156,54 @@ export const PACKS: readonly PackMeta[] = [
     seoTitle: "Planets - Animated Gradient SVG Avatars",
     seoKeywords: ["planet avatars", "animated gradient avatars", "faceless avatars"],
   },
+  {
+    id: "petals",
+    label: "Petals",
+    unit: "flowers",
+    sampleId: "petals/alstro",
+    component: "PetalsAvatar",
+    groupComponent: "PetalsAvatarGroup",
+    bundleSize: "~295 KiB gz",
+    shortSummary: "Twelve sunlit flowers with translucent petals and real shadows.",
+    description: "Every flower is modeled petal by petal and lit like a macro photo, then finished with drawn edges and highlights. Leave it loose, or pick a shape and more petals grow in to fill it. There is no backdrop either way.",
+    interaction: "Gentle sway, stamens that move in depth and a petal flutter on click",
+    bestFor: "Wellness, lifestyle, gifting and creative profiles",
+    seoTitle: "Petals - Animated Flower Avatars",
+    seoKeywords: ["flower avatars", "floral profile pictures", "animated flower avatars", "faceless avatars"],
+  },
+  {
+    id: "fruits",
+    label: "Fruits",
+    unit: "slices",
+    sampleId: "fruits/grapefruit",
+    component: "FruitsAvatar",
+    groupComponent: "FruitsAvatarGroup",
+    bundleSize: "~849 KiB gz",
+    shortSummary: "Twenty painted fruit and vegetable slices that move from the inside.",
+    description: "Citrus segments shift, seeds jostle and onion rings ripple. Leave a slice loose, or pick a shape and its skin follows the edge. There is no backdrop either way.",
+    interaction: "Its own motion for every slice, cursor tilt and a squeeze on click",
+    bestFor: "Food, recipes, wellness and playful profiles",
+    seoTitle: "Fruits - Animated Fruit Slice Avatars",
+    seoKeywords: ["fruit avatars", "animated fruit avatars", "fruit slice profile pictures", "faceless avatars"],
+  },
+  {
+    id: "orcs",
+    label: "Orcs",
+    unit: "orcs",
+    sampleId: "orcs/grub",
+    component: "OrcsAvatar",
+    groupComponent: "OrcsAvatarGroup",
+    bundleSize: "~26.2 KiB gz",
+    shortSummary: "Twenty-four tusked characters with big jaws and bigger moods.",
+    description: "Krag roars, Snorl snores in his helmet and Stew runs the kitchen. Every orc has its own jaw, tusks and idle habit. Leave the head loose, or pick a shape and the skin fills it. There is no backdrop either way.",
+    interaction: "Chewing jaws, cursor tilt and a tusk flash on click",
+    bestFor: "Games, guilds, communities and team chat",
+    seoTitle: "Orcs - Animated SVG Orc Avatars",
+    seoKeywords: ["orc avatars", "fantasy avatars", "game profile pictures", "animated monster avatars"],
+  },
 ];
 
-const LIBRARY_RANK = ["planets", "bauhaus", "blots", "doodles", "profiles", "bloom", "blocks", "pixels", "stamps"] as const;
+const LIBRARY_RANK = ["fruits", "petals", "planets", "bauhaus", "blots", "orcs", "doodles", "profiles", "bloom", "blocks", "pixels", "stamps"] as const;
 
 export const LIBRARY_PACKS: readonly PackMeta[] = [
   ...LIBRARY_RANK.map((id) => {
@@ -165,6 +213,8 @@ export const LIBRARY_PACKS: readonly PackMeta[] = [
   }),
   ...PACKS.filter((pack) => !(LIBRARY_RANK as readonly string[]).includes(pack.id)),
 ];
+
+export const SHARED_PACKS = LIBRARY_PACKS.filter((pack): pack is PackMeta & { readonly id: SharedPack } => pack.id !== "fruits");
 
 export function findAvatarPack(id: string): PackMeta | undefined {
   return PACKS.find((pack) => pack.id === id);

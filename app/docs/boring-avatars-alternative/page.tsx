@@ -1,27 +1,29 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
-import Avatar, { type AvatarPack } from "@winkfold/avatars/server";
-import { BauhausAvatarGroup } from "@winkfold/avatars/bauhaus";
+import Avatar from "@winkfold/avatars/server";
 import InteractiveAvatarZone from "@/components/interactive-avatar-zone";
 import catalog from "@winkfold/avatars/catalog";
 import "@/app/avatar-base.css";
 import DeferredAvatarStyles from "@/components/deferred-avatar-styles";
 import CodeBlock from "@/components/code-block";
-import MigrationExample from "@/components/migration-example";
 import DocsFaq, { buildFaqJsonLd } from "@/components/docs-faq";
 import LavenderField from "@/components/lavender-field";
 import IntentLink from "@/components/intent-link";
 import JsonLd from "@/components/json-ld";
 import LinkArrow from "@/components/link-arrow";
+import { MigrationPropTable, migrationCode } from "@/components/migration-prop-table";
 import { packageName, packageVersion } from "@/lib/avatar-package";
-import { LIBRARY_PACKS } from "@/lib/avatar-packs";
+import { LIBRARY_PACKS, SHARED_PACKS, findAvatarPack } from "@/lib/avatar-packs";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { AUTHOR_NAME, AUTHOR_URL, GITHUB_URL, SITE_URL } from "@/lib/site";
+import BauhausPreview from "./bauhaus-preview";
+import { SAMPLE_NAMES } from "./bauhaus-preview-markup";
+import LazyMigrationExample from "./lazy-migration-example";
 import "../docs.css";
 
 export const revalidate = 300;
 
 const PAGE_TITLE = "boring-avatars Alternative for React & Next.js";
+const DEFAULT_MIGRATION_PACK = findAvatarPack("blocks")!;
 const PAGE_DESCRIPTION = `Drop-in zero-dependency replacement for boring-avatars with ${catalog.length} animated SVG avatars, cursor eye-tracking, React Server Components (0 KB client JS), strict CSP, and a free URL API.`;
 
 export const metadata: Metadata = buildPageMetadata({
@@ -103,8 +105,8 @@ const MIGRATION_FAQS = [
   {
     q: "How big is the bundle for a single pack?",
     a: [
-      'Import `BlocksAvatar` from `@winkfold/avatars/blocks` for about 22.5 KiB gzipped. The root `Avatar` import includes all nine packs and measures about 164.6 KiB even with `variant="blocks"`.',
-      "Single-pack React imports range from 19.1 KiB for Bloom to 72.5 KiB for Planets. We measured each browser bundle separately with Rolldown, minification and gzip, excluding React and any separately imported stylesheets.",
+      'Import `BlocksAvatar` from `@winkfold/avatars/blocks` for about 22.5 KiB gzipped. The root `Avatar` import includes eleven packs and measures about 456 KiB even with `variant="blocks"`.',
+      "Bloom weighs about 19 KiB and Petals weighs about 293 KiB. The full Fruits pack weighs 849 KiB. Individual Fruits imports range from 25 to 103 KiB. We measured each browser bundle separately with Rolldown, minification and gzip, excluding React and any separately imported stylesheets.",
     ],
   },
   {
@@ -116,11 +118,6 @@ const MIGRATION_FAQS = [
   },
 ] as const;
 
-const SAMPLE_NAMES = ["Maria Mitchell", "Ada Lovelace", "Alan Turing", "Grace Hopper", "Katherine Johnson", "Hedy Lamarr"] as const;
-
-const MIGRATION_FACES = Object.fromEntries(LIBRARY_PACKS.map(({ id }) => [
-  id, <Avatar key={id} name="Alex" variant={id} size={32} motion="hover" embedStyles={false} role="presentation" />,
-])) as Record<AvatarPack, ReactNode>;
 
 const PAGE_JSON_LD = {
   "@context": "https://schema.org",
@@ -184,7 +181,7 @@ export default function BoringAvatarsAlternativePage() {
           </div>
           <InteractiveAvatarZone>
           <div className="wf-docs-preview-row">
-            {LIBRARY_PACKS.map((pack, index) => (
+            {SHARED_PACKS.map((pack, index) => (
               <div key={pack.id} className="wf-docs-preview-item">
                 <Avatar
                   name={SAMPLE_NAMES[index] ?? "Maria Mitchell"}
@@ -207,16 +204,7 @@ export default function BoringAvatarsAlternativePage() {
           </div>
           </InteractiveAvatarZone>
           <div className="wf-docs-preview wf-docs-preview-group">
-            <BauhausAvatarGroup
-              names={SAMPLE_NAMES}
-              colors="boring"
-              avoidDuplicates
-              size={42}
-              max={4}
-              shape="circle"
-              interactive
-              embedStyles={false}
-            />
+            <BauhausPreview />
           </div>
         </section>
 
@@ -268,7 +256,20 @@ export default function BoringAvatarsAlternativePage() {
               Pick a pack below to update the example. Try Blocks for beam, Bloom for marble, or Pixels for pixel.
             </p>
           </div>
-          <MigrationExample faces={MIGRATION_FACES} />
+          <LazyMigrationExample>
+            <MigrationPropTable component={DEFAULT_MIGRATION_PACK.component} />
+            <div className="wf-code-tray">
+              <div className="wf-code-header"><span className="wf-code-lang">TSX</span></div>
+              <div className="wf-code-card">
+                <pre className="wf-code-pre" tabIndex={0} aria-label="TSX code">
+                  <code className="wf-code-body">{migrationCode(
+                    DEFAULT_MIGRATION_PACK.component,
+                    `import { ${DEFAULT_MIGRATION_PACK.component} } from "@winkfold/avatars/blocks";`,
+                  )}</code>
+                </pre>
+              </div>
+            </div>
+          </LazyMigrationExample>
         </section>
 
         <section className="wf-docs-section" aria-labelledby="rsc-csp">

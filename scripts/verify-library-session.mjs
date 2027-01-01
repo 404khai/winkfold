@@ -6,6 +6,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import catalog from "@winkfold/avatars/catalog" with { type: "json" };
 import { ALL_AVATARS, resolveAvatar, resolveSeason } from "@winkfold/avatars/core";
 
 const ROOT_DIR = fileURLToPath(new URL("..", import.meta.url));
@@ -344,7 +345,11 @@ async function checkSquareRefresh(cdp, session) {
     requestAnimationFrame(function sample() {
       const avatar = document.querySelector("[data-avatar-card] svg[data-wf-shape]");
       const selected = document.querySelector('.wf-lib-shape-pill[aria-checked="true"]');
+      const image = document.querySelector("[data-avatar-card] img");
       if (avatar?.checkVisibility({ visibilityProperty: true })) visibleShapes.add(avatar.dataset.wfShape);
+      if (image?.currentSrc && image.checkVisibility({ visibilityProperty: true })) {
+        visibleShapes.add(new URL(image.currentSrc).searchParams.get("shape") ?? "auto");
+      }
       if (selected?.checkVisibility({ visibilityProperty: true })) visibleShapes.add(selected.ariaLabel.toLowerCase());
       if (!window.stopSampling) requestAnimationFrame(sample);
     });
@@ -521,8 +526,8 @@ try {
     assert.deepEqual(initial.links, initial.packs);
     assert.equal(initial.checkedShape, "Auto (native silhouettes)");
     assert.deepEqual(initial.cards, initial.packs.flatMap(pack =>
-      ALL_AVATARS.filter(item => item.pack === pack).map(item => item.id)), "Preserve catalog order within each pack");
-    assert.equal(initial.cards.length, ALL_AVATARS.length);
+      catalog.filter(item => item.pack === pack).map(item => item.id)), "Preserve catalog order within each pack");
+    assert.equal(initial.cards.length, catalog.length);
 
     // Inspect the actual HTML sent to this browser, before React can correct a wrong shape.
     await session.evalJson(`document.querySelector('[role="radio"][aria-label="Square"]').click()`);
@@ -872,6 +877,66 @@ try {
     await freshSession.dispose();
   }
 
+  const fruits = await openSessionPage(browser.cdp, `${baseUrl}/library/fruits`);
+  try {
+    const kiwi = `document.querySelector('.wf-lib-grid svg[data-wf-id="fruits/kiwi"]')`;
+    await fruits.waitFor(`!document.querySelector("main > script:not([type])") && ${kiwi}?.tabIndex === 0`, "interactive fruit cards");
+    for (const shape of ["auto", "square", "circle", "squircle"]) {
+      if (shape !== "auto") {
+        const label = shape[0].toUpperCase() + shape.slice(1);
+        await fruits.evalJson(`document.querySelector('.wf-lib-shape-pill[aria-label="${label}"]').click()`);
+      }
+      await fruits.waitFor(`document.querySelectorAll('.wf-lib-grid svg[data-wf-pack="fruits"][data-wf-shape="${shape}"][data-wf-interactive="true"]').length === 20`, `${shape} previews`);
+      const result = await fruits.evalJson(`(() => {
+        const avatar = ${kiwi};
+        const rect = avatar.getBoundingClientRect();
+        avatar.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: rect.right - 2, clientY: rect.top }));
+        const tilt = parseFloat(avatar.style.getPropertyValue("--wf-tilt"));
+        avatar.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Enter" }));
+        const keyboard = avatar.dataset.wfPop === "true";
+        avatar.removeAttribute("data-wf-pop");
+        avatar.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        return { tilt, keyboard, pop: avatar.dataset.wfPop, layers: avatar.querySelectorAll("image").length,
+          href: avatar.closest("li").querySelector("a[download]").href };
+      })()`);
+      assert.ok(result.tilt > 0 && result.keyboard && result.pop === "true" && result.layers > 1, `${shape} interaction`);
+      assert.equal(new URL(result.href).searchParams.get("shape") ?? "auto", shape);
+      const response = await fetch(result.href);
+      assert.ok(response.ok);
+      const download = await response.text();
+      assert.ok(download.includes("data:image/webp;base64,") && download.includes("@keyframes"));
+    }
+    await browser.cdp.send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+    }, fruits.sessionId);
+    assert.equal(await fruits.evalJson(`(() => {
+      const avatar = ${kiwi};
+      avatar.focus();
+      avatar.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      return avatar.getAnimations({ subtree: true }).length;
+    })()`), 0, "Fruits respects reduced motion");
+    assert.deepEqual(fruits.errors, []);
+  } finally {
+    await fruits.dispose();
+  }
+
+  const fruitLink = await openSessionPage(browser.cdp, `${baseUrl}/library#avatar-fruits-kiwi`);
+  try {
+    await fruitLink.waitFor(`Boolean(document.querySelector('.wf-inspector-hero svg[data-wf-id="fruits/kiwi"] image'))`, "linked Kiwi inspector");
+    const snippet = await copyCode(fruitLink, ".wf-inspector-code-tray .wf-code-copy");
+    assert.ok(snippet.includes("@winkfold/avatars/fruits/kiwi") && !snippet.includes("avatar="));
+    const { renderFruitsSvg } = await import("@winkfold/avatars/fruits/server");
+    const copied = await copyCode(fruitLink, ".wf-inspector-primary-btn");
+    const textures = svg => svg.match(/data:image\/webp;base64,[^"]+/g);
+    assert.deepEqual(textures(copied), textures(renderFruitsSvg({ avatar: "fruits/kiwi" })), "Copy the full Kiwi textures");
+    await fruitLink.evalJson(`document.querySelector('.wf-inspector-browse [aria-label="Next avatar"]').click()`);
+    await fruitLink.waitFor(`Boolean(document.querySelector('.wf-inspector-hero svg[data-wf-id="fruits/orange"] image'))`, "inspect the next fruit");
+    assert.ok(await fruitLink.evalJson(`Boolean(document.querySelector(".wf-inspector-color-swatch image"))`));
+    assert.deepEqual(fruitLink.errors, []);
+  } finally {
+    await fruitLink.dispose();
+  }
+
   // 7. Favicon, public API CORS, and XML 1.0 control sanitization
   for (const method of ["GET", "HEAD"]) {
     const favicon = await fetch(`${baseUrl}/favicon.ico`, { method });
@@ -938,9 +1003,25 @@ try {
     const bytes = Buffer.from(await zip.arrayBuffer());
     assert.equal(bytes.readUInt16LE(bytes.length - 12), 50, pack);
   }
+  for (const pack of new Set(ALL_AVATARS.map(item => item.pack))) {
+    const byVariant = await (await fetch(`${baseUrl}/api/avatar?variant=${pack}&name=Ada`)).text();
+    assert.ok(byVariant.includes(`data-wf-pack="${pack}"`), pack);
+    for (const query of [`avatar=${pack}`, `avatar=%20${pack.toUpperCase()}%20`, `avatar=${pack}&variant=all`, `avatar=all&variant=${pack}`]) {
+      const response = await fetch(`${baseUrl}/api/avatar?${query}&name=Ada`);
+      assert.equal(await response.text(), byVariant, query);
+    }
+  }
   const blotsResponse = await fetch(`${baseUrl}/api/avatar?variant=blots&name=Ada`);
   assert.equal(blotsResponse.status, 200);
   assert.match(await blotsResponse.text(), /data-wf-pack="blots"/);
+  for (const pack of new Set(ALL_AVATARS.map(item => item.pack))) {
+    const byVariant = await (await fetch(`${baseUrl}/api/avatar?variant=${pack}&name=Ada`)).text();
+    assert.ok(byVariant.includes(`data-wf-pack="${pack}"`), pack);
+    for (const query of [`avatar=${pack}`, `avatar=%20${pack.toUpperCase()}%20`, `avatar=${pack}&variant=all`, `avatar=all&variant=${pack}`]) {
+      const response = await fetch(`${baseUrl}/api/avatar?${query}&name=Ada`);
+      assert.equal(await response.text(), byVariant, query);
+    }
+  }
   const blotsZip = await fetch(`${baseUrl}/api/avatars/zip?pack=blots`);
   assert.equal(blotsZip.status, 200);
   const blotsBytes = Buffer.from(await blotsZip.arrayBuffer());
@@ -1026,7 +1107,7 @@ try {
       const colors = JSON.parse(code.match(/colors=\{(\[.*?\])\}/)?.[1] ?? "null");
       assert.equal(new Set(colors).size, 6, "The snippet must work without new npm preset names");
       const expected = resolveAvatar({ avatar: "bloom/chuckle", name: "Chuckle", colors }).color;
-      assert.equal(await featureSession.evalJson(bloomFill), expected);
+      await featureSession.waitFor(`${bloomFill} === ${JSON.stringify(expected)}`, `${preset} Bloom preview fill ${expected}`);
       const svgUrl = await featureSession.evalJson(`${bloomCard}.querySelector("a[download]").href`);
       assert.equal(new URL(svgUrl).searchParams.get("palette"), preset);
       const svg = await fetch(svgUrl);
@@ -1383,6 +1464,9 @@ try {
     );
     const drawerAtRest = `document.querySelector(".wf-inspector-panel")?.getBoundingClientRect().bottom === innerHeight - 8`;
     await featureSession.waitFor(drawerAtRest, "drawer to settle above the bottom edge");
+    assert.deepEqual(await featureSession.evalJson(`[".wf-inspector-panel", ".wf-inspector-scrim"]
+      .map(selector => getComputedStyle(document.querySelector(selector)).willChange)`), ["transform", "opacity"],
+      "The spring-driven drawer layers must be composited");
     const { handleY, swipeY, rings } = await featureSession.evalJson(`(() => {
       const panel = document.querySelector(".wf-inspector-panel");
       const center = selector => {
@@ -1459,6 +1543,25 @@ try {
     await featureSession.waitFor(`!location.hash && !document.querySelector(".wf-inspector-panel")
       && document.activeElement === ${bloomCard}.querySelector(".wf-lib-avatar-trigger")`, "downward swipe to dismiss and restore focus");
 
+    const planetMotion = `(() => {
+      const hero = document.querySelector('.wf-inspector-hero [data-wf-id="planets/opal"]');
+      return hero && ["wind", "current"].map(part => getComputedStyle(hero.querySelector('[data-part="' + part + '"]')).animationPlayState).join(",");
+    })()`;
+    await featureSession.evalJson(`document.querySelector('[data-avatar-card="planets/opal"] .wf-lib-avatar-trigger').click()`);
+    await featureSession.waitFor(`${planetMotion} === "paused,paused"`, "Planet layers to pause on entry");
+    await featureSession.waitFor(`${drawerAtRest} && ${planetMotion} === "running,running"`, "Planet layers to animate at rest");
+    const planetHandleY = await featureSession.evalJson(`Math.round(document.querySelector(".wf-inspector-drawer-handle").getBoundingClientRect().top + 2)`);
+    await touchDrawer("touchStart", planetHandleY);
+    await touchDrawer("touchMove", planetHandleY + 65);
+    assert.equal(await featureSession.evalJson(planetMotion), "paused,paused", "Planet layers pause during a pull");
+    await touchDrawer("touchCancel");
+    await featureSession.waitFor(`${drawerAtRest} && ${planetMotion} === "running,running"`, "Planet layers to resume after a canceled pull");
+    assert.equal(await featureSession.evalJson(`(() => {
+      document.querySelector(".wf-inspector-close").click();
+      return ${planetMotion};
+    })()`), "paused,paused", "Planet layers pause on dismissal");
+    await featureSession.waitFor(`!location.hash && !document.querySelector(".wf-inspector-panel")`, "close mobile Planet inspector");
+
     await browser.cdp.send("Emulation.setEmulatedMedia", {
       features: [{ name: "prefers-reduced-motion", value: "reduce" }],
     }, mobileSession);
@@ -1503,14 +1606,23 @@ try {
     );
 
     // Roll from the separate dock button, with and without motion.
+    const fruitId = "fruits/kiwi";
+    const fruitIndex = catalog.findIndex(item => item.id === fruitId);
+    assert.ok(fruitIndex >= 0, `${fruitId} must be in the library catalog`);
     let previousRoll;
-    for (const motion of ["no-preference", "reduce"]) {
+    for (const motion of ["reduce", "no-preference"]) {
       await browser.cdp.send("Emulation.setEmulatedMedia", {
         features: [{ name: "prefers-reduced-motion", value: motion }],
       }, mobileSession);
       const animated = await featureSession.evalJson(`(() => {
         const button = document.querySelector(".wf-lib-shape-dock + .wf-lib-roll");
-        button.click();
+        const random = Math.random;
+        try {
+          if (${motion === "reduce"}) Math.random = () => ${(fruitIndex + 0.5) / catalog.length};
+          button.click();
+        } finally {
+          Math.random = random;
+        }
         return button.querySelector(".wf-die").getAnimations().length > 0;
       })()`);
       assert.equal(animated, motion === "no-preference");
@@ -1518,7 +1630,8 @@ try {
         `document.querySelector('.wf-inspector-browse [aria-current] svg')?.dataset.wfId`,
         "roll to open a random avatar"
       );
-      assert.ok(ALL_AVATARS.some(item => item.id === rolled));
+      assert.ok(catalog.some(item => item.id === rolled), `Rolled avatar ${rolled} must be in the library catalog`);
+      if (motion === "reduce") assert.equal(rolled, fruitId);
       assert.notEqual(rolled, previousRoll);
       previousRoll = rolled;
       await featureSession.evalJson("history.back()");

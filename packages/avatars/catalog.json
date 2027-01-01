@@ -1645,5 +1645,509 @@
     "still": "/art/planets/still/ember.svg",
     "slug": "ember",
     "defaultBg": "#D72A25"
+  },
+  {
+    "id": "petals/alstro",
+    "pack": "petals",
+    "name": "Alstro",
+    "src": "/art/petals/animated/alstro.svg",
+    "still": "/art/petals/still/alstro.svg",
+    "slug": "alstro",
+    "defaultBg": "#F0492E"
+  },
+  {
+    "id": "petals/magnolia",
+    "pack": "petals",
+    "name": "Magnolia",
+    "src": "/art/petals/animated/magnolia.svg",
+    "still": "/art/petals/still/magnolia.svg",
+    "slug": "magnolia",
+    "defaultBg": "#F3E3BE"
+  },
+  {
+    "id": "petals/cosmos",
+    "pack": "petals",
+    "name": "Cosmos",
+    "src": "/art/petals/animated/cosmos.svg",
+    "still": "/art/petals/still/cosmos.svg",
+    "slug": "cosmos",
+    "defaultBg": "#E2207F"
+  },
+  {
+    "id": "petals/sonata",
+    "pack": "petals",
+    "name": "Sonata",
+    "src": "/art/petals/animated/sonata.svg",
+    "still": "/art/petals/still/sonata.svg",
+    "slug": "sonata",
+    "defaultBg": "#F4EFE2"
+  },
+  {
+    "id": "petals/lily",
+    "pack": "petals",
+    "name": "Lily",
+    "src": "/art/petals/animated/lily.svg",
+    "still": "/art/petals/still/lily.svg",
+    "slug": "lily",
+    "defaultBg": "#EE3A80"
+  },
+  {
+    "id": "petals/hibiscus",
+    "pack": "petals",
+    "name": "Hibiscus",
+    "src": "/art/petals/animated/hibiscus.svg",
+    "still": "/art/petals/still/hibiscus.svg",
+    "slug": "hibiscus",
+    "defaultBg": "#FF7A44"
+  },
+  {
+    "id": "petals/anemone",
+    "pack": "petals",
+    "name": "Anemone",
+    "src": "/art/petals/animated/anemone.svg",
+    "still": "/art/petals/still/anemone.svg",
+    "slug": "anemone",
+    "defaultBg": "#5B35DC"
+  },
+  {
+    "id": "petals/plumeria",
+    "pack": "petals",
+    "name": "Plumeria",
+    "src": "/art/petals/animated/plumeria.svg",
+    "still": "/art/petals/still/plumeria.svg",
+    "slug": "plumeria",
+    "defaultBg": "#FFC860"
+  },
+  {
+    "id": "petals/lotus",
+    "pack": "petals",
+    "name": "Lotus",
+    "src": "/art/petals/animated/lotus.svg",
+    "still": "/art/petals/still/lotus.svg",
+    "slug": "lotus",
+    "defaultBg": "#F2659B"
+  },
+  {
+    "id": "petals/poppy",
+    "pack": "petals",
+    "name": "Poppy",
+    "src": "/art/petals/animated/poppy.svg",
+    "still": "/art/petals/still/poppy.svg",
+    "slug": "poppy",
+    "defaultBg": "#4F9FF0"
+  },
+  {
+    "id": "petals/sakura",
+    "pack": "petals",
+    "name": "Sakura",
+    "src": "/art/petals/animated/sakura.svg",
+    "still": "/art/petals/still/sakura.svg",
+    "slug": "sakura",
+    "defaultBg": "#FFB3C8"
+  },
+  {
+    "id": "petals/dahlia",
+    "pack": "petals",
+    "name": "Dahlia",
+    "src": "/art/petals/animated/dahlia.svg",
+    "still": "/art/petals/still/dahlia.svg",
+    "slug": "dahlia",
+    "defaultBg": "#F2512F"
+  },
+  {
+    "id": "fruits/grapefruit",
+    "pack": "fruits",
+    "name": "Ruby grapefruit",
+    "src": "/art/fruits/animated/grapefruit.svg",
+    "still": "/art/fruits/still/grapefruit.svg",
+    "slug": "grapefruit",
+    "defaultBg": "#F2766B"
+  },
+  {
+    "id": "fruits/kiwi",
+    "pack": "fruits",
+    "name": "Kiwi",
+    "src": "/art/fruits/animated/kiwi.svg",
+    "still": "/art/fruits/still/kiwi.svg",
+    "slug": "kiwi",
+    "defaultBg": "#9CBF3B"
+  },
+  {
+    "id": "fruits/orange",
+    "pack": "fruits",
+    "name": "Orange",
+    "src": "/art/fruits/animated/orange.svg",
+    "still": "/art/fruits/still/orange.svg",
+    "slug": "orange",
+    "defaultBg": "#F59A2C"
+  },
+  {
+    "id": "fruits/mangosteen",
+    "pack": "fruits",
+    "name": "Mangosteen",
+    "src": "/art/fruits/animated/mangosteen.svg",
+    "still": "/art/fruits/still/mangosteen.svg",
+    "slug": "mangosteen",
+    "defaultBg": "#8A3B5E"
+  },
+  {
+    "id": "fruits/blueberry",
+    "pack": "fruits",
+    "name": "Blueberry",
+    "src": "/art/fruits/animated/blueberry.svg",
+    "still": "/art/fruits/still/blueberry.svg",
+    "slug": "blueberry",
+    "defaultBg": "#5B78B8"
+  },
+  {
+    "id": "fruits/red-onion",
+    "pack": "fruits",
+    "name": "Red onion",
+    "src": "/art/fruits/animated/red-onion.svg",
+    "still": "/art/fruits/still/red-onion.svg",
+    "slug": "red-onion",
+    "defaultBg": "#B0487E"
+  },
+  {
+    "id": "fruits/watermelon",
+    "pack": "fruits",
+    "name": "Watermelon",
+    "src": "/art/fruits/animated/watermelon.svg",
+    "still": "/art/fruits/still/watermelon.svg",
+    "slug": "watermelon",
+    "defaultBg": "#EE5A5F"
+  },
+  {
+    "id": "fruits/papaya",
+    "pack": "fruits",
+    "name": "Papaya",
+    "src": "/art/fruits/animated/papaya.svg",
+    "still": "/art/fruits/still/papaya.svg",
+    "slug": "papaya",
+    "defaultBg": "#F58A45"
+  },
+  {
+    "id": "fruits/coconut",
+    "pack": "fruits",
+    "name": "Coconut",
+    "src": "/art/fruits/animated/coconut.svg",
+    "still": "/art/fruits/still/coconut.svg",
+    "slug": "coconut",
+    "defaultBg": "#8C6146"
+  },
+  {
+    "id": "fruits/pineapple",
+    "pack": "fruits",
+    "name": "Pineapple",
+    "src": "/art/fruits/animated/pineapple.svg",
+    "still": "/art/fruits/still/pineapple.svg",
+    "slug": "pineapple",
+    "defaultBg": "#F2C33D"
+  },
+  {
+    "id": "fruits/passion-fruit",
+    "pack": "fruits",
+    "name": "Passion fruit",
+    "src": "/art/fruits/animated/passion-fruit.svg",
+    "still": "/art/fruits/still/passion-fruit.svg",
+    "slug": "passion-fruit",
+    "defaultBg": "#E9A92B"
+  },
+  {
+    "id": "fruits/peach",
+    "pack": "fruits",
+    "name": "Peach",
+    "src": "/art/fruits/animated/peach.svg",
+    "still": "/art/fruits/still/peach.svg",
+    "slug": "peach",
+    "defaultBg": "#F7A277"
+  },
+  {
+    "id": "fruits/strawberry",
+    "pack": "fruits",
+    "name": "Strawberry",
+    "src": "/art/fruits/animated/strawberry.svg",
+    "still": "/art/fruits/still/strawberry.svg",
+    "slug": "strawberry",
+    "defaultBg": "#E5404A"
+  },
+  {
+    "id": "fruits/fig",
+    "pack": "fruits",
+    "name": "Fig",
+    "src": "/art/fruits/animated/fig.svg",
+    "still": "/art/fruits/still/fig.svg",
+    "slug": "fig",
+    "defaultBg": "#B8475F"
+  },
+  {
+    "id": "fruits/tomato",
+    "pack": "fruits",
+    "name": "Tomato",
+    "src": "/art/fruits/animated/tomato.svg",
+    "still": "/art/fruits/still/tomato.svg",
+    "slug": "tomato",
+    "defaultBg": "#E24B33"
+  },
+  {
+    "id": "fruits/cucumber",
+    "pack": "fruits",
+    "name": "Cucumber",
+    "src": "/art/fruits/animated/cucumber.svg",
+    "still": "/art/fruits/still/cucumber.svg",
+    "slug": "cucumber",
+    "defaultBg": "#8DBB5A"
+  },
+  {
+    "id": "fruits/lotus-root",
+    "pack": "fruits",
+    "name": "Lotus root",
+    "src": "/art/fruits/animated/lotus-root.svg",
+    "still": "/art/fruits/still/lotus-root.svg",
+    "slug": "lotus-root",
+    "defaultBg": "#D9B89A"
+  },
+  {
+    "id": "fruits/red-cabbage",
+    "pack": "fruits",
+    "name": "Red cabbage",
+    "src": "/art/fruits/animated/red-cabbage.svg",
+    "still": "/art/fruits/still/red-cabbage.svg",
+    "slug": "red-cabbage",
+    "defaultBg": "#8E4A93"
+  },
+  {
+    "id": "fruits/avocado",
+    "pack": "fruits",
+    "name": "Avocado",
+    "src": "/art/fruits/animated/avocado.svg",
+    "still": "/art/fruits/still/avocado.svg",
+    "slug": "avocado",
+    "defaultBg": "#A9BF55"
+  },
+  {
+    "id": "fruits/starfruit",
+    "pack": "fruits",
+    "name": "Starfruit",
+    "src": "/art/fruits/animated/starfruit.svg",
+    "still": "/art/fruits/still/starfruit.svg",
+    "slug": "starfruit",
+    "defaultBg": "#EBC83F"
+  },
+  {
+    "id": "orcs/grub",
+    "pack": "orcs",
+    "name": "Grub",
+    "src": "/art/orcs/animated/grub.svg",
+    "still": "/art/orcs/still/grub.svg",
+    "slug": "grub",
+    "defaultBg": "#C5DA62"
+  },
+  {
+    "id": "orcs/krag",
+    "pack": "orcs",
+    "name": "Krag",
+    "src": "/art/orcs/animated/krag.svg",
+    "still": "/art/orcs/still/krag.svg",
+    "slug": "krag",
+    "defaultBg": "#FF6519"
+  },
+  {
+    "id": "orcs/ogg",
+    "pack": "orcs",
+    "name": "Ogg",
+    "src": "/art/orcs/animated/ogg.svg",
+    "still": "/art/orcs/still/ogg.svg",
+    "slug": "ogg",
+    "defaultBg": "#3F8CFF"
+  },
+  {
+    "id": "orcs/thudd",
+    "pack": "orcs",
+    "name": "Thudd",
+    "src": "/art/orcs/animated/thudd.svg",
+    "still": "/art/orcs/still/thudd.svg",
+    "slug": "thudd",
+    "defaultBg": "#52B95F"
+  },
+  {
+    "id": "orcs/tuft",
+    "pack": "orcs",
+    "name": "Tuft",
+    "src": "/art/orcs/animated/tuft.svg",
+    "still": "/art/orcs/still/tuft.svg",
+    "slug": "tuft",
+    "defaultBg": "#9A86F5"
+  },
+  {
+    "id": "orcs/snik",
+    "pack": "orcs",
+    "name": "Snik",
+    "src": "/art/orcs/animated/snik.svg",
+    "still": "/art/orcs/still/snik.svg",
+    "slug": "snik",
+    "defaultBg": "#FFD633"
+  },
+  {
+    "id": "orcs/gorm",
+    "pack": "orcs",
+    "name": "Gorm",
+    "src": "/art/orcs/animated/gorm.svg",
+    "still": "/art/orcs/still/gorm.svg",
+    "slug": "gorm",
+    "defaultBg": "#2CB5A0"
+  },
+  {
+    "id": "orcs/snorl",
+    "pack": "orcs",
+    "name": "Snorl",
+    "src": "/art/orcs/animated/snorl.svg",
+    "still": "/art/orcs/still/snorl.svg",
+    "slug": "snorl",
+    "defaultBg": "#A0CAD7"
+  },
+  {
+    "id": "orcs/nettle",
+    "pack": "orcs",
+    "name": "Nettle",
+    "src": "/art/orcs/animated/nettle.svg",
+    "still": "/art/orcs/still/nettle.svg",
+    "slug": "nettle",
+    "defaultBg": "#F698B7"
+  },
+  {
+    "id": "orcs/mogga",
+    "pack": "orcs",
+    "name": "Mogga",
+    "src": "/art/orcs/animated/mogga.svg",
+    "still": "/art/orcs/still/mogga.svg",
+    "slug": "mogga",
+    "defaultBg": "#52B95F"
+  },
+  {
+    "id": "orcs/vash",
+    "pack": "orcs",
+    "name": "Vash",
+    "src": "/art/orcs/animated/vash.svg",
+    "still": "/art/orcs/still/vash.svg",
+    "slug": "vash",
+    "defaultBg": "#FF6519"
+  },
+  {
+    "id": "orcs/moss",
+    "pack": "orcs",
+    "name": "Moss",
+    "src": "/art/orcs/animated/moss.svg",
+    "still": "/art/orcs/still/moss.svg",
+    "slug": "moss",
+    "defaultBg": "#C5DA62"
+  },
+  {
+    "id": "orcs/dodd",
+    "pack": "orcs",
+    "name": "Dodd",
+    "src": "/art/orcs/animated/dodd.svg",
+    "still": "/art/orcs/still/dodd.svg",
+    "slug": "dodd",
+    "defaultBg": "#3F8CFF"
+  },
+  {
+    "id": "orcs/ruk",
+    "pack": "orcs",
+    "name": "Ruk",
+    "src": "/art/orcs/animated/ruk.svg",
+    "still": "/art/orcs/still/ruk.svg",
+    "slug": "ruk",
+    "defaultBg": "#FFD633"
+  },
+  {
+    "id": "orcs/boggit",
+    "pack": "orcs",
+    "name": "Boggit",
+    "src": "/art/orcs/animated/boggit.svg",
+    "still": "/art/orcs/still/boggit.svg",
+    "slug": "boggit",
+    "defaultBg": "#A0CAD7"
+  },
+  {
+    "id": "orcs/dregg",
+    "pack": "orcs",
+    "name": "Dregg",
+    "src": "/art/orcs/animated/dregg.svg",
+    "still": "/art/orcs/still/dregg.svg",
+    "slug": "dregg",
+    "defaultBg": "#F698B7"
+  },
+  {
+    "id": "orcs/hexa",
+    "pack": "orcs",
+    "name": "Hexa",
+    "src": "/art/orcs/animated/hexa.svg",
+    "still": "/art/orcs/still/hexa.svg",
+    "slug": "hexa",
+    "defaultBg": "#9A86F5"
+  },
+  {
+    "id": "orcs/skab",
+    "pack": "orcs",
+    "name": "Skab",
+    "src": "/art/orcs/animated/skab.svg",
+    "still": "/art/orcs/still/skab.svg",
+    "slug": "skab",
+    "defaultBg": "#2CB5A0"
+  },
+  {
+    "id": "orcs/stew",
+    "pack": "orcs",
+    "name": "Stew",
+    "src": "/art/orcs/animated/stew.svg",
+    "still": "/art/orcs/still/stew.svg",
+    "slug": "stew",
+    "defaultBg": "#A0CAD7"
+  },
+  {
+    "id": "orcs/dubb",
+    "pack": "orcs",
+    "name": "Dubb",
+    "src": "/art/orcs/animated/dubb.svg",
+    "still": "/art/orcs/still/dubb.svg",
+    "slug": "dubb",
+    "defaultBg": "#F7334A"
+  },
+  {
+    "id": "orcs/hilda",
+    "pack": "orcs",
+    "name": "Hilda",
+    "src": "/art/orcs/animated/hilda.svg",
+    "still": "/art/orcs/still/hilda.svg",
+    "slug": "hilda",
+    "defaultBg": "#52B95F"
+  },
+  {
+    "id": "orcs/trig",
+    "pack": "orcs",
+    "name": "Trig",
+    "src": "/art/orcs/animated/trig.svg",
+    "still": "/art/orcs/still/trig.svg",
+    "slug": "trig",
+    "defaultBg": "#F698B7"
+  },
+  {
+    "id": "orcs/mopp",
+    "pack": "orcs",
+    "name": "Mopp",
+    "src": "/art/orcs/animated/mopp.svg",
+    "still": "/art/orcs/still/mopp.svg",
+    "slug": "mopp",
+    "defaultBg": "#2CB5A0"
+  },
+  {
+    "id": "orcs/nib",
+    "pack": "orcs",
+    "name": "Nib",
+    "src": "/art/orcs/animated/nib.svg",
+    "still": "/art/orcs/still/nib.svg",
+    "slug": "nib",
+    "defaultBg": "#C5DA62"
   }
 ]

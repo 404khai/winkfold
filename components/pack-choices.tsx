@@ -1,13 +1,12 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
-import type { AvatarPack } from "@winkfold/avatars/core";
-import { findAvatarPack, LIBRARY_PACKS } from "@/lib/avatar-packs";
+import { useRef } from "react";
+import { findAvatarPack, SHARED_PACKS, type SharedPack } from "@/lib/avatar-packs";
 import { useReducedMotion } from "@/lib/motion";
 
-export const PLAYGROUND_VARIANTS = LIBRARY_PACKS.map(pack => pack.id);
+export const PLAYGROUND_VARIANTS = SHARED_PACKS.map(pack => pack.id);
 
-export function packExample(pack: AvatarPack) {
+export function packExample(pack: SharedPack) {
   const meta = findAvatarPack(pack);
   if (!meta) throw new Error(`Missing avatar pack: ${pack}`);
   return {
@@ -16,10 +15,10 @@ export function packExample(pack: AvatarPack) {
   };
 }
 
-export function PackChoices({ pack, onPick, children }: {
-  pack: AvatarPack;
-  onPick: (option: AvatarPack) => void;
-  children: (option: AvatarPack) => ReactNode;
+export function PackChoices({ pack, onPick, faces }: {
+  pack: SharedPack;
+  onPick: (option: SharedPack) => void;
+  faces: Partial<Record<SharedPack, string>>;
 }) {
   const reduced = useReducedMotion();
   const selected = useRef<SVGSVGElement>(null);
@@ -71,7 +70,8 @@ export function PackChoices({ pack, onPick, children }: {
   return PLAYGROUND_VARIANTS.map(option => (
     <button key={option} type="button" className="wf-docs-preview-item wf-docs-try-pick"
       aria-pressed={pack === option} onClick={event => { animatePick(event.currentTarget); onPick(option); }}>
-      <span className="wf-docs-try-avatar">{children(option)}</span>
+      <span className="wf-docs-try-avatar" style={faces[option] ? undefined : { width: 32, height: 32 }}
+        dangerouslySetInnerHTML={faces[option] ? { __html: faces[option] } : undefined} />
       <span className="wf-docs-caption wf-docs-pack-label">
         {option}
         <svg ref={pack === option ? selected : null} className="wf-docs-pack-line" aria-hidden="true" viewBox="0 0 60 7" preserveAspectRatio="none">

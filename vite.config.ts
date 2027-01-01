@@ -26,6 +26,35 @@ export default defineConfig({
     },
   },
   plugins: [
+    {
+      name: "bauhaus-preview-client-stub",
+      enforce: "pre",
+      resolveId(id) {
+        if (
+          this.environment?.name === "client" &&
+          (id.endsWith("/bauhaus-preview-markup") || id.endsWith("/bauhaus-preview-markup.ts"))
+        ) {
+          return fileURLToPath(new URL("./app/docs/boring-avatars-alternative/bauhaus-preview-markup.client.ts", import.meta.url));
+        }
+      },
+    },
+    {
+      name: "pack-grid-ssr-client-stub",
+      enforce: "pre",
+      resolveId(id) {
+        if (
+          this.environment?.name === "client" &&
+          (id === "@/lib/pack-grid-ssr" || id.endsWith("/lib/pack-grid-ssr") || id.endsWith("/lib/pack-grid-ssr.tsx"))
+        ) {
+          return fileURLToPath(new URL("./lib/pack-grid-ssr.client.ts", import.meta.url));
+        }
+      },
+      load(id) {
+        if (this.environment?.name === "client" && id.endsWith("/lib/pack-grid-ssr.tsx")) {
+          return "export const renderPackGridHtml = null; export const libraryGridSsrArtwork = null;\n";
+        }
+      },
+    },
     vinext({ cache: { data: kvDataAdapter() } }),
     cloudflare({
       viteEnvironment: {

@@ -3,7 +3,7 @@ import IntentLink from "@/components/intent-link";
 import JsonLd from "@/components/json-ld";
 import { BLOG_POSTS } from "@/lib/blog-posts";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
-import "../docs/docs.css";
+import "../docs/content.css";
 
 export const revalidate = 300;
 

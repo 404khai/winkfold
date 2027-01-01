@@ -9,16 +9,31 @@ const nextConfig = {
   devIndicators: false,
   poweredByHeader: false,
   serverExternalPackages: ["@resvg/resvg-js"],
-  turbopack: { root: fileURLToPath(new URL(".", import.meta.url)) },
+  turbopack: {
+    root: fileURLToPath(new URL(".", import.meta.url)),
+    resolveAlias: {
+      "@/lib/pack-grid-ssr": {
+        browser: "./lib/pack-grid-ssr.client.ts",
+      },
+      "@/app/docs/boring-avatars-alternative/bauhaus-preview-markup": {
+        browser: "./app/docs/boring-avatars-alternative/bauhaus-preview-markup.client.ts",
+      },
+    },
+  },
   env: { WINKFOLD_ART_QUERY: artVersion ? `?v=${artVersion}` : "" },
   async headers() {
     const noIndexRoutes = ["/api/sponsor-checkout", "/api/dodo-webhook", "/sponsor/checkout/:path*"].map(source => ({
       source,
       headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
     }));
-    if (!artVersion) return noIndexRoutes;
+    const textureRoute = {
+      source: "/art/fruit-textures/:file",
+      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+    };
+    if (!artVersion) return [...noIndexRoutes, textureRoute];
     return [
       ...noIndexRoutes,
+      textureRoute,
       ...["/art/:pack/:edition/:slug.svg", "/art/field-:edition.json", "/art/audience.svg"].map(source => ({
         source,
         has: [{ type: "query", key: "v", value: artVersion }],

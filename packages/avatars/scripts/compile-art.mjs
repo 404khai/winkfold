@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { splitPetalLayers } from "./petals/ink.mjs";
 import { drawSilhouetteFrame, silhouetteFrameRules } from "./silhouette-frames.mjs";
 
 const pkgDir = fileURLToPath(new URL("..", import.meta.url));
@@ -227,6 +228,73 @@ function compilePlanet({ id, name, slug, defaultBg }, svg) {
   return { id, slug, pack: "planets", name, viewBox: vb, defaultBg, animRules, keyframes, body: minifySvgBody(body) };
 }
 
+function compilePetal({ id, name, slug, defaultBg }, svg) {
+  const { vb, style, body: rawBody } = parseSvgParts(svg, id, "flower");
+  const { rules, keyframes } = splitRulesAndKeyframes(extractBlocks(style, "@media").blocks[0].inner);
+  const animRules = rules.replaceAll(`[data-avatar="petals-${slug}"]`, "{S}");
+  const prefix = `wf-petals-${slug}-`;
+  const markup = rawBody
+    .replaceAll(`id="${prefix}`, 'id="__ART_ID__-')
+    .replaceAll(`href="#${prefix}`, 'href="#__ART_ID__-')
+    .replaceAll(`url(#${prefix}`, "url(#__ART_ID__-")
+    .replace(`flood-color="${defaultBg}"`, 'flood-color="__BG__"')
+    .replaceAll('filter="none"', 'filter="__TINT__"');
+  const { collars, body } = splitPetalLayers(markup, id);
+  const defs = collars.match(/<defs>[\s\S]*?<\/defs>/)?.[0];
+  const petals = [...collars.matchAll(/<defs data-petals="(\w+)">([\s\S]*?)<\/defs>/g)].map(([, kind, art]) => [kind, `<defs>${minifySvgBody(art)}</defs>`]);
+  const frames = [...collars.matchAll(/<g data-collar="(\w+)">([\s\S]*?<\/g>)<\/g>/g)].map(([, shape, art]) => [shape, minifySvgBody(art)]);
+  if (!defs || petals.length !== 2 || frames.length !== 3 || !markup.includes("__BG__") || markup.split("__TINT__").length !== 5 || markup.includes(prefix)) {
+    throw new Error(`Unexpected flower artwork: ${id}`);
+  }
+  return {
+    id, slug, pack: "petals", name, viewBox: vb, defaultBg, animRules, keyframes,
+    framedFill: minifySvgBody(defs), framePetals: Object.fromEntries(petals), collars: Object.fromEntries(frames), body: minifySvgBody(body),
+  };
+}
+
+function compileFruit({ id, name, slug, defaultBg }, svg) {
+  const { vb, style, body: rawBody } = parseSvgParts(svg, id, "fruit");
+  const { rules, keyframes } = splitRulesAndKeyframes(extractBlocks(style, "@media").blocks[0].inner);
+  const animRules = rules.replaceAll(`[data-avatar="fruits-${slug}"]`, "{S}");
+  const prefix = `wf-fruits-${slug}-`;
+  const [, filter, auto] = rawBody.match(/<defs>(<filter[\s\S]*?<\/filter>)<\/defs>\s*(<g filter="none">[\s\S]*<\/g>)\s*$/) ?? [];
+  const drawings = [...rawBody.matchAll(/<g data-shape="(\w+)">\r?\n(.*)\r?\n<\/g>/g)].map(([, shape, art]) => [shape, art]);
+  if (!filter?.includes(`flood-color="${defaultBg}"`) || !filter.includes(`id="${prefix}color"`) || drawings.length !== 3) {
+    throw new Error(`Unexpected fruit artwork: ${id}`);
+  }
+  const defs = `<defs>${filter.replace(`id="${prefix}color"`, 'id="__ART_ID__-color"').replace(`flood-color="${defaultBg}"`, 'flood-color="__BG__"')}</defs>`;
+  return {
+    id, slug, pack: "fruits", name, viewBox: vb, defaultBg, animRules, keyframes,
+    framedFill: minifySvgBody(defs), shapes: Object.fromEntries(drawings.map(([shape, art]) => [shape, minifySvgBody(art)])),
+    body: minifySvgBody(auto.replace('filter="none"', 'filter="__TINT__"')),
+  };
+}
+
+function compileOrc({ id, name, slug }, svg) {
+  const { vb, style, body: rawBody } = parseSvgParts(svg, id, "orc");
+  const { rules, keyframes } = splitRulesAndKeyframes(extractBlocks(style, "@media").blocks[0].inner);
+  const animRules = rules.replaceAll(`[data-avatar="orcs-${slug}"]`, "{S}")
+    .replaceAll("transform-box:fill-box;transform-origin:center;", "")
+    .replaceAll("transform-box:fill-box;", "");
+  const [skin, edge] = ["skin", "edge"].map(key => svg.match(new RegExp(` data-${key}="(#[0-9A-F]{6})"`, "i"))?.[1]);
+  const prefix = `wf-orcs-${slug}`;
+  const frame = svg.match(/ data-frame="([^"]+)"/)?.[1];
+  if (!skin || !edge || !frame || !rawBody.includes('data-edge="head"') || !animRules.includes("{S}") || animRules.includes("[data-avatar")) {
+    throw new Error(`Unexpected orc artwork: ${id}`);
+  }
+  const art = rawBody.replaceAll(skin, "__BG__").replaceAll(edge, "__INK__").replaceAll(prefix, "__ART_ID__");
+  // In a shape the skin itself reaches the edge: the head loses its outline, the jaw keeps only
+  // its lip, straps run on, and the face grows. Nothing sits behind the orc.
+  const framed = art.replace(/<g data-edge="head"[^>]*>.*?<\/g>(?=<g fill="__BG__">)/s, "")
+    .replace(/<g data-edge="jaw"[^>]*>/, '<g transform="translate(0 -2.6)" fill="__INK__">')
+    .replace(/<clipPath id="__ART_ID__-head">.*?<\/clipPath>/s, "").replace(' clip-path="url(#__ART_ID__-head)"', "")
+    .replace(/<g transform="translate\(6 6\.5\) scale\(0\.88\)">/, `<rect width="100" height="100" fill="__BG__"/><g transform="${frame}">`);
+  return {
+    id, slug, pack: "orcs", name, viewBox: vb, defaultBg: skin, defaultInk: edge, animRules, keyframes,
+    body: minifySvgBody(art.replace(/ data-edge="\w+"/g, "")), framedBody: minifySvgBody(framed),
+  };
+}
+
 function compileBloom(slug, name, id, svg) {
   const { vb, style, body: rawBody } = parseSvgParts(svg, id, "Bloom");
   const { blocks: mediaBlocks } = extractBlocks(style, "@media");
@@ -393,7 +461,118 @@ const serializeArtModule = (name, items) => {
     delete copy.baseRules;
     return copy;
   });
-  return `// Auto-generated by scripts/compile-art.mjs - do not edit manually.\nimport type { CompiledAvatar } from "./types.js";\n\nexport const ${name}: readonly CompiledAvatar[] = ${JSON.stringify(art)};\n`;
+  const shared = new Map();
+  for (const { body } of art) {
+    for (const [tag] of body.matchAll(/<[^<>]{40,}>/g)) {
+      shared.set(tag, (shared.get(tag) ?? 0) + 1);
+    }
+  }
+  const fragments = [...shared].filter(([, count]) => count >= 5).map(([tag]) => tag);
+  const names = new Map(fragments.map((tag, i) => [tag, `fragment${i}`]));
+  const declarations = fragments.map(tag => `const ${names.get(tag)} = ${JSON.stringify(tag)};\n`).join("");
+  const entries = art.map(({ body, ...props }) => {
+    const chunks = [];
+    let start = 0;
+    for (const match of body.matchAll(/<[^<>]{40,}>/g)) {
+      const fragment = names.get(match[0]);
+      if (!fragment) continue;
+      if (match.index > start) chunks.push(JSON.stringify(body.slice(start, match.index)));
+      chunks.push(fragment);
+      start = match.index + match[0].length;
+    }
+    const tail = body.slice(start);
+    if (tail || !chunks.length) chunks.push(JSON.stringify(tail));
+    return `${JSON.stringify(props).slice(0, -1)},"body":${chunks.join("+")}}`;
+  });
+  return `// Auto-generated by scripts/compile-art.mjs - do not edit manually.\nimport type { CompiledAvatar } from "./types.js";\n\n${declarations}export const ${name}: readonly CompiledAvatar[] = [${entries.join(",")}];\n`;
+};
+
+// Shapes that share a painted layer or merged glint hold the same tag, so each one is written once.
+const serializeFruit = ({ body, shapes, ...item }) => {
+  let declarations = "", count = 0;
+  const uses = new Map();
+  const tokenRe = /(<(?:image [^<>]*|path [^<>]{40,})>)/g;
+  for (const art of [body, ...Object.values(shapes)]) {
+    for (const [tag] of art.matchAll(tokenRe)) uses.set(tag, (uses.get(tag) ?? 0) + 1);
+  }
+  const names = new Map();
+  for (const [tag, times] of uses) if (times > 1) {
+    const name = `paint${count++}`;
+    names.set(tag, name);
+    declarations += `const ${name} = ${JSON.stringify(tag)};\n`;
+  }
+  const write = art => art.split(tokenRe).filter(Boolean).map(part => names.get(part) ?? JSON.stringify(part)).join("+");
+  const props = JSON.stringify({ ...item, animRules: "", keyframes: "" }).slice(0, -1);
+  const variants = Object.entries(shapes).map(([shape, art]) => `"${shape}":${write(art)}`).join(",");
+  return `// Auto-generated by scripts/compile-art.mjs - do not edit manually.
+import type { CompiledAvatar } from "./types.js";
+import type { AvatarCssTuple } from "../seasons/art.js";
+
+${declarations}export const art: CompiledAvatar = ${props},"shapes":{${variants}},"body":${write(body)}};
+export const css: AvatarCssTuple = ${JSON.stringify([item.animRules, mergeKeyframeStops(item.keyframes)])};
+`;
+};
+
+function fruitModules(items) {
+  const aggregate = (field, type) => {
+    const imports = items.map(({ slug }, index) => `import { ${field} as item${index} } from "./fruit-${slug}.js";`);
+    return `// Auto-generated by scripts/compile-art.mjs - do not edit manually.
+${type}
+${imports.join("\n")}
+
+export const FRUITS_${field.toUpperCase()}: readonly ${field === "art" ? "CompiledAvatar" : "AvatarCssTuple"}[] = [${items.map((_, index) => `item${index}`).join(", ")}];
+`;
+  };
+  return [
+    ["fruits-art.ts", aggregate("art", 'import type { CompiledAvatar } from "./types.js";')],
+    ["fruits-css.ts", aggregate("css", 'import type { AvatarCssTuple } from "../seasons/art.js";')],
+    ["fruits.ts", serializeFullModule("fruits", "FRUITS")],
+    ...items.flatMap(item => [
+      [`fruit-${item.slug}.ts`, serializeFruit(item)],
+      [`single-fruit-${item.slug}.ts`, `// Auto-generated by scripts/compile-art.mjs - do not edit manually.
+"use client";
+
+import { art, css } from "./fruit-${item.slug}.js";
+import { attachPackCss } from "../seasons/art.js";
+import { createAvatarComponent } from "../react/avatar-renderer.js";
+import { renderSvgFromPool } from "../engine.js";
+import type { FruitsAvatarProps, RenderAvatarSvgOptions } from "../fruits.js";
+
+const pool = attachPackCss([art], [css]);
+export const FruitsAvatar = createAvatarComponent<Omit<FruitsAvatarProps, "avatar">>(pool, "FruitsAvatar");
+export default FruitsAvatar;
+export const renderFruitsSvg = (options: Omit<RenderAvatarSvgOptions, "avatar" | "variant" | "reaction" | "season"> = {}): string =>
+  renderSvgFromPool(pool, options);
+`],
+    ]),
+  ];
+}
+
+const serializeBlotsArt = (items) => {
+  const viewBox = items[0]?.viewBox;
+  if (!viewBox || items.some(item => item.viewBox !== viewBox)) return serializeArtModule("BLOTS_ART", items);
+  const rows = items.map(({ slug, name, defaultBg, body }) => {
+    const row = [slug, defaultBg, body];
+    if (name !== slug.charAt(0).toUpperCase() + slug.slice(1)) row.push(name);
+    return row;
+  });
+  return `// Auto-generated by scripts/compile-art.mjs - do not edit manually.
+import type { CompiledAvatar } from "./types.js";
+
+const rows: readonly (readonly [string, string, string, string?])[] = ${JSON.stringify(rows)};
+export const BLOTS_ART: readonly CompiledAvatar[] = rows.map(([slug, defaultBg, body, name]) => ({
+  id: "blots/" + slug,
+  slug,
+  pack: "blots",
+  name: name ?? slug.charAt(0).toUpperCase() + slug.slice(1),
+  viewBox: ${JSON.stringify(viewBox)},
+  defaultBg,
+  defaultInk: "#000000",
+  animRules: "",
+  keyframes: "",
+  body,
+}));
+`;
 };
 
 const serializeCssModule = (name, items) => {
@@ -404,7 +583,7 @@ const serializeCssModule = (name, items) => {
   return `// Auto-generated by scripts/compile-art.mjs - do not edit manually.\nimport type { AvatarCssTuple } from "../seasons/art.js";\n\nexport const ${name}: readonly AvatarCssTuple[] = ${JSON.stringify(css)};\n`;
 };
 
-const artModule = pack => pack === "planets" ? "./planets-art.js" : `../seasons/${pack}.js`;
+const artModule = pack => pack === "planets" || pack === "petals" || pack === "fruits" || pack === "orcs" ? `./${pack}-art.js` : `../seasons/${pack}.js`;
 
 const serializeFullModule = (pack, upper) =>
   `// Auto-generated by scripts/compile-art.mjs - do not edit manually.\nimport { ${upper}_ART } from "${artModule(pack)}";\nimport { attachPackCss } from "../seasons/art.js";\nimport { ${upper}_CSS } from "./${pack}-css.js";\nimport type { CompiledAvatar } from "./types.js";\n\nexport const ${upper}_AVATARS: readonly CompiledAvatar[] = attachPackCss(${upper}_ART, ${upper}_CSS);\n`;
@@ -418,7 +597,7 @@ async function main() {
     catalog.map((item) => readFile(path.join(assetsDir, item.pack, "animated", `${item.id.split("/")[1]}.svg`), "utf8"))
   );
 
-  const packs = ["doodles", "blocks", "profiles", "bloom", "stamps", "pixels", "blots", "bauhaus", "planets"];
+  const packs = ["doodles", "blocks", "profiles", "bloom", "stamps", "pixels", "blots", "bauhaus", "planets", "petals", "fruits", "orcs"];
   const buckets = Object.fromEntries(packs.map(pack => [pack, []]));
   let profileBaseRules = "", profileReactionCss = "";
 
@@ -429,6 +608,9 @@ async function main() {
     else if (item.pack === "blocks") buckets.blocks.push(compileBlock(slug, item.name, item.id, svgs[i]));
     else if (item.pack === "bloom") buckets.bloom.push(compileBloom(slug, item.name, item.id, svgs[i]));
     else if (item.pack === "planets") buckets.planets.push(compilePlanet(item, svgs[i]));
+    else if (item.pack === "petals") buckets.petals.push(compilePetal(item, svgs[i]));
+    else if (item.pack === "fruits") buckets.fruits.push(compileFruit(item, svgs[i]));
+    else if (item.pack === "orcs") buckets.orcs.push(compileOrc({ ...item, slug }, svgs[i]));
     else if (item.pack === "stamps") buckets.stamps.push(compileStamp(slug, item.name, item.id, svgs[i]));
     else if (item.pack === "blots") buckets.blots.push(compileBlot(slug, item.name, item.id, svgs[i]));
     else if (item.pack === "bauhaus") buckets.bauhaus.push(compileSilhouette({ ...item, slug }, svgs[i]));
@@ -448,7 +630,8 @@ async function main() {
   const typesTs = `// Auto-generated by scripts/compile-art.mjs - do not edit manually.
 
 export type AvatarPack = ${packs.map(pack => JSON.stringify(pack)).join(" | ")};
-export type AvatarVariant = AvatarPack | "all";
+/** Fruits has its own entry point. Its paintings are too large to load with every other pack. */
+export type AvatarVariant = Exclude<AvatarPack, "fruits"> | "all";
 export type AvatarMotion = "auto" | "hover" | "always" | "off";
 export type AvatarShape = "auto" | "circle" | "squircle" | "square";
 export type ProfileReaction = "delight" | "curious" | "sleepy";
@@ -468,6 +651,9 @@ export interface CompiledAvatar {
   readonly topFill?: string;
   readonly framedBody?: string;
   readonly framedFill?: string;
+  readonly framePetals?: Readonly<Record<"drawn" | "painted", string>>;
+  readonly collars?: Readonly<Record<string, string>>;
+  readonly shapes?: Readonly<Record<string, string>>;
   readonly framedOverlay?: string;
   readonly framedHair?: string;
   readonly hideHeadwearOnFramed?: boolean;
@@ -488,8 +674,9 @@ export const PROFILES_REACTION_CSS: string = ${JSON.stringify(mergeKeyframeStops
 `;
 
   function packIndex(artOnly) {
-    const names = packs.map(pack => pack.toUpperCase() + (artOnly ? "_ART" : "_AVATARS"));
-    const imports = packs.map((pack, i) =>
+    const shared = packs.filter(pack => pack !== "fruits");
+    const names = shared.map(pack => pack.toUpperCase() + (artOnly ? "_ART" : "_AVATARS"));
+    const imports = shared.map((pack, i) =>
       `import { ${names[i]} } from "${artOnly ? artModule(pack) : `./${pack}.js`}";`
     );
     return `// Auto-generated by scripts/compile-art.mjs - do not edit manually.
@@ -520,9 +707,10 @@ import type { AvatarId } from "./types.js";
 export const AVATAR_IDS: readonly AvatarId[] = ${JSON.stringify([...compiledById.keys()], null, 2)};
 `],
     ...packs.flatMap((pack) => {
+      if (pack === "fruits") return fruitModules(buckets.fruits);
       const upper = pack.toUpperCase();
       return [
-        [`${pack}-art.ts`, serializeArtModule(`${upper}_ART`, buckets[pack])],
+        [`${pack}-art.ts`, pack === "blots" ? serializeBlotsArt(buckets[pack]) : serializeArtModule(`${upper}_ART`, buckets[pack])],
         [`${pack}-css.ts`, serializeCssModule(`${upper}_CSS`, buckets[pack])],
         [`${pack}.ts`, serializeFullModule(pack, upper)],
       ];

@@ -1,12 +1,16 @@
-@import "./intro.css";
+@import "./article.css";
 
-/* Reserve the layout only where this tab differs from the server's preview. */
-.wf-docs:has(> script[data-restore]) :is(
+/* Reserve the layout only where this tab differs from the server's preview.
+   The script leads <main>; a sibling selector avoids :has() restyling every card when the drawer mounts. */
+.wf-docs > script[data-restore] ~ * :is(
   .wf-docs-try-input, .wf-lineup, .wf-docs-try > .wf-code-tray,
   :is([aria-labelledby="usage"], [aria-labelledby="server-api"], .wf-docs-prop) > :is(.wf-code-tray, .wf-docs-preview, .wf-docs-preview-row)
 ) { visibility: hidden; }
-.wf-docs:has(> script[data-restore="display"]) :is(.wf-lib-card-stage, a[download]) { visibility: hidden; }
-.wf-docs:has(> script[data-restore="display"]) .wf-lib-shape-dock-wrap { display: none; }
+.wf-docs > script[data-restore="display"] ~ * :is(.wf-lib-card-stage, a[download]) { visibility: hidden; }
+/* Lazy images without a box don't load, so the outdated shape is never fetched or shown. */
+.wf-docs > script[data-restore="display"] ~ * .wf-lib-card-stage > img { display: none; }
+.wf-docs > script[data-restore="display"] ~ .wf-lib-shape-dock-wrap,
+.wf-docs > script[data-restore="display"] ~ * .wf-lib-shape-dock-wrap { display: none; }
 .wf-docs-wildflowers {
   display: block; width: 100%; height: auto; margin-top: clamp(28px, 4vw, 40px); overflow: hidden;
   pointer-events: all;
@@ -24,12 +28,6 @@ html.dark .wf-docs-wildflowers { --flower-stem: #75ae91; --flower-leaf: #4a9a75;
     opacity: 1 !important; transform: none !important; transition: none !important;
   }
 }
-.wf-docs-title-group { display: grid; gap: 6px; }
-.wf-docs-subtitle-row {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted-ink);
-  font-family: var(--font-display); font-size: 0.84375rem; line-height: 1.4;
-}
-.wf-docs-subtitle-sep { opacity: 0.4; }
 .wf-docs-intro-sponsor { display: flex; align-items: center; width: 100%; padding-top: 4px; }
 .wf-docs-ask-icon {
   display: inline-block; position: relative; width: 1.25em; height: 1.25em; vertical-align: -0.28em; color: var(--ink);
@@ -49,42 +47,19 @@ html.dark .wf-docs-wildflowers { --flower-stem: #75ae91; --flower-leaf: #4a9a75;
     transition: transform 300ms var(--ease-spring-soft), opacity 150ms ease;
   }
 }
-.wf-docs code:not(.wf-code-body) {
-  padding: 2px 6px; border-radius: 6px; background: var(--docs-inline-code-bg); color: var(--ink);
-  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace; font-size: 0.8125em;
-  font-weight: 500;
-}
-.wf-docs-sections {
-  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 52px; margin-top: 48px;
-}
-.wf-docs-section { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 14px; }
-/* FAQ and import rows extend 12px past each edge. Keep their corners and focus rings visible. */
-@supports (overflow-clip-margin: 24px) and (contain-intrinsic-size: auto 320px) {
-  /* A fragment jump needs real section heights before smooth scrolling starts. */
-  .wf-docs:not(.wf-lib-page):not(.wf-sponsor) .wf-docs-sections:not(:has(:target)) > .wf-docs-section:nth-of-type(n+4):not(:has(.wf-docs-preview-group)) {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 320px;
-    overflow-clip-margin: 24px;
-  }
-}
-.wf-docs-section-header { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 5px; }
-.wf-docs-section-title {
-  margin: 0; color: var(--ink); font-family: var(--font-display); font-size: 1.125rem; font-weight: 680;
-  letter-spacing: -0.03em; line-height: 1.3;
-}
-.wf-docs-lead { margin: 0; color: var(--muted-ink); font-size: 0.875rem; line-height: 1.58; }
 .wf-docs-props { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 40px; }
 .wf-docs-prop { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 10px; }
 .wf-docs-prop-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
-.wf-docs-prop-title {
-  margin: 0; color: var(--ink); font-family: var(--font-display); font-size: 0.9375rem; font-weight: 660;
-  letter-spacing: -0.02em; line-height: 1.3;
-}
 .wf-docs-prop-default {
   color: var(--muted-ink); font-family: var(--font-display); font-size: 0.8125rem; font-weight: 560;
   letter-spacing: -0.01em; line-height: 1.2;
 }
 .wf-docs-preview { display: flex; align-items: center; padding-top: 6px; }
+@media (scripting: enabled) {
+  .wf-docs-preview[data-paused]:not(:hover, :focus-within) > [data-wf-motion="auto"] * {
+    animation-play-state: paused !important;
+  }
+}
 .wf-docs-preview-group { padding-top: 36px; }
 .wf-docs-stack {
   --wf-overflow-bg: var(--ink);
@@ -193,20 +168,9 @@ details[open] > .wf-docs-disclosure svg { transform: rotate(90deg); }
 @keyframes wf-team-arrive {
   from { opacity: 0; transform: translateY(3px) scale(.94); }
 }
-.wf-docs-preview-row {
-  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; padding-top: 6px;
-}
-.wf-docs-preview-row svg[data-wf-id][role="button"]:focus-visible {
-  outline: 2px solid var(--ink); outline-offset: 3px;
-}
 .wf-docs-preview-row-baseline { align-items: flex-end; }
 .wf-docs-seasons { max-width: 356px; justify-content: space-between; gap: 12px 4px; }
 .wf-docs-seasons [aria-pressed="true"] .wf-docs-caption { text-decoration: underline 2px #ffca3a; text-underline-offset: 4px; }
-.wf-docs-preview-item { display: grid; justify-items: center; gap: 7px; }
-.wf-docs-caption {
-  color: var(--muted-ink); font-family: var(--font-display); font-size: 0.78125rem; font-weight: 560;
-  letter-spacing: -0.01em; line-height: 1.2;
-}
 .wf-docs-caption[data-active="true"] { color: var(--ink); font-weight: 500; }
 .wf-docs-swatches { display: inline-flex; align-items: center; gap: 3px; margin-top: -2px; }
 .wf-docs-swatch { width: 5px; height: 5px; border-radius: 50%; box-shadow: inset 0 0 0 0.5px var(--docs-hairline); }
@@ -216,10 +180,9 @@ details[open] > .wf-docs-disclosure svg { transform: rotate(90deg); }
 }
 .wf-docs-bare-btn:active { transform: scale(0.97); transition-duration: 90ms; }
 .wf-docs-live-img { display: block; }
-.wf-docs-section-title, .wf-docs-guides { scroll-margin-top: 72px; }
 .wf-docs-guides {
   display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0;
-  color: var(--muted-ink); font-size: 0.8125rem; line-height: 1.6;
+  color: var(--muted-ink); font-size: 0.8125rem; line-height: 1.6; scroll-margin-top: 72px;
 }
 .wf-docs-try { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 14px; }
 /* The packs stand on this line. The page color below it hides their feet. */
@@ -352,9 +315,6 @@ details[open] > .wf-docs-disclosure svg { transform: rotate(90deg); }
     display: flex; flex-wrap: wrap; align-items: center; justify-items: start; gap: 8px 14px; padding-left: 40px;
   }
 }
-:is(.wf-docs-migration, .wf-docs-faq) code:not(.wf-code-body) {
-  padding: 0; background: none; font-size: 0.875em;
-}
 .wf-docs-comparison {
   width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left;
   font-size: 0.875rem; line-height: 1.5; overflow-wrap: anywhere;
@@ -379,7 +339,12 @@ details[open] > .wf-docs-disclosure svg { transform: rotate(90deg); }
   display: flex; gap: 22px; margin-top: 10px; color: var(--muted-ink); font-size: 0.8125rem;
 }
 .wf-docs-migration-shapes span { display: flex; align-items: center; gap: 7px; }
+.wf-docs-migration-placeholder {
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px;
+  min-block-size: 768px; content-visibility: auto;
+}
 @media (max-width: 590px) {
+  .wf-docs-migration-placeholder { min-block-size: 906px; }
   .wf-docs-migration-packs { grid-template-columns: repeat(2, 1fr); }
   .wf-docs-migration-shapes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 0.75rem; }
   .wf-docs-migration-shapes span { flex-direction: column; gap: 4px; }
@@ -387,12 +352,17 @@ details[open] > .wf-docs-disclosure svg { transform: rotate(90deg); }
   .wf-docs-comparison .wf-docs-try-arrow { width: 28px; right: 14px; top: 14px; }
 }
 @media (max-width: 450px) {
+  .wf-docs-migration-placeholder { min-block-size: 944px; }
   .wf-docs-comparison thead th { font-size: clamp(0.8125rem, 4vw, 0.875rem); }
   .wf-docs-comparison thead th:first-child { padding-right: 6px; }
   .wf-docs-comparison .wf-docs-try-arrow { display: none; }
   .wf-docs-comparison .wf-docs-prop-default { display: block; margin: 4px 0 0; }
 }
 .wf-docs-toc { display: none; }
+.wf-docs-toc[inert] { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .wf-docs-toc { transition: opacity 280ms var(--ease-out); }
+}
 @media (min-width: 1160px) {
   .wf-docs-toc {
     display: block; position: absolute; top: 0; bottom: 0; left: calc(100% + 56px); width: 168px;
@@ -436,68 +406,6 @@ details[open] > .wf-docs-disclosure svg { transform: rotate(90deg); }
 }
 .wf-docs-toc-group .wf-docs-toc-link[aria-current] {
   color: color-mix(in srgb, var(--ink) 75%, var(--muted-ink)); font-weight: 520;
-}
-.wf-docs-breadcrumb {
-  display: inline-flex; align-items: center; gap: 6px; margin-bottom: 18px; color: var(--muted-ink);
-  font-family: var(--font-display); font-size: 0.84375rem; font-weight: 560; text-decoration: none;
-  transition: color 150ms var(--ease-out);
-}
-@media (hover: hover) and (pointer: fine) { .wf-docs-breadcrumb:hover { color: var(--ink); } }
-.wf-docs-faq { display: grid; gap: 4px; margin-inline: -12px; }
-.wf-docs-faq-item {
-  min-width: 0; border-radius: 14px; transition: background-color 150ms var(--ease-out);
-}
-.wf-docs-faq-item[open] { background: var(--docs-surface); }
-.wf-docs-faq-item summary {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
-  padding: 15px 12px; border-radius: inherit; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent;
-  font-family: var(--font-display); font-size: 0.9375rem; font-weight: 660; letter-spacing: -0.02em;
-  line-height: 1.35; text-wrap: balance;
-}
-.wf-docs-faq-item summary::-webkit-details-marker { display: none; }
-.wf-docs-faq-item summary:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
-.wf-docs-faq-toggle {
-  width: 20px; height: 20px; color: var(--muted-ink); stroke: currentColor; stroke-width: 1.9; stroke-linecap: round;
-}
-.wf-docs-faq-item[open] .wf-docs-faq-toggle { color: var(--ink); }
-.wf-docs-faq-item[open] .wf-docs-faq-toggle path:last-child { transform: scaleY(0); }
-.wf-docs-faq-answer {
-  display: grid; gap: 8px; min-height: 0; overflow: hidden; margin-inline: 12px 44px;
-  overflow-wrap: anywhere; text-wrap: pretty;
-}
-.wf-docs-faq-answer p:last-child { padding-bottom: 18px; }
-@media (max-width: 560px) {
-  .wf-docs-faq-answer { margin-inline: 12px; }
-}
-@media (hover: hover) and (pointer: fine) {
-  .wf-docs-faq-item:has(summary:hover) { background: var(--docs-surface); }
-  .wf-docs-faq-item summary:hover .wf-docs-faq-toggle { color: var(--ink); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .wf-docs-faq-toggle path:last-child { transform-origin: center; transition: transform 180ms var(--ease-out); }
-  .wf-docs-faq-item::details-content {
-    display: grid; grid-template-rows: 0fr; opacity: 0;
-    transition: grid-template-rows 220ms var(--ease-out), opacity 150ms var(--ease-out), content-visibility 220ms allow-discrete;
-  }
-  .wf-docs-faq-item[open]::details-content { grid-template-rows: 1fr; opacity: 1; }
-}
-.wf-docs-feature-table {
-  width: 100%; border-collapse: collapse; text-align: left; font-size: 0.875rem; line-height: 1.5; overflow-wrap: anywhere;
-}
-.wf-docs-feature-table :is(th, td) {
-  padding: 12px 10px 12px 0; border-bottom: 1px solid var(--docs-hairline); vertical-align: top;
-}
-.wf-docs-feature-table thead th {
-  padding-top: 6px; font-family: var(--font-display); font-size: 0.875rem; font-weight: 700;
-  letter-spacing: -0.015em; color: var(--ink);
-}
-.wf-docs-feature-table tbody th { font-weight: 560; color: var(--ink); width: 34%; }
-.wf-docs-feature-table tbody td { color: var(--muted-ink); }
-.wf-docs-feature-table tbody tr:last-child :is(th, td) { border-bottom: 0; }
-@media (max-width: 480px) {
-  .wf-docs-feature-table { table-layout: fixed; }
-  .wf-docs-feature-table tr > :is(th, td) { padding-right: 6px; font-size: 0.8125rem; }
-  .wf-docs-feature-table tr > :last-child { padding-right: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wf-docs-row, .wf-docs-try-pick .wf-docs-caption, .wf-docs-row-copy, .wf-docs-toc-link {

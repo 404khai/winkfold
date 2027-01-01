@@ -4,6 +4,40 @@ All notable changes to `@winkfold/avatars` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.10.0] - 2026-12-31
+
+### Added
+- Orcs adds 24 flat vector characters with tusks, big jaws and their own idle motion, bringing the catalog to 239 avatars across twelve packs.
+- Use `variant="orcs"` or import `OrcsAvatar` and `OrcsAvatarGroup` from `@winkfold/avatars/orcs`. `auto` keeps the head loose on a transparent background; `circle`, `squircle` and `square` fill with the skin and a larger face, without a backdrop. `colors` changes the skin.
+- Orcs has its own stylesheet at `@winkfold/avatars/styles/orcs.css`.
+
+## [2.9.0] - 2026-12-30
+
+### Added
+- Fruits adds 20 painted fruit and vegetable slices, each with its own motion, bringing the catalog to 215 avatars across eleven packs. `auto` keeps the slice loose on a transparent background; `circle`, `squircle` and `square` carry its skin to the edge, without a backdrop.
+- Import `FruitsAvatar` from `@winkfold/avatars/fruits/server` for static rendering or `@winkfold/avatars/fruits` for interaction. The shared `Avatar`, `/server`, `/core` and `/web` entries exclude the paintings.
+- Fruits has its own stylesheet at `@winkfold/avatars/styles/fruits.css` and needs `data:` in `img-src` under a restrictive Content Security Policy.
+
+### Performance
+- Individual interactive imports such as `@winkfold/avatars/fruits/kiwi` include all four shapes for one fruit at 39–159 KiB gzipped. The whole pack weighs about 1.45 MiB gzipped. Library cards use smaller textures with the same animation layers.
+
+## [2.8.2] - 2026-12-27
+
+### Fixed
+- Petals frames larger than 64px draw their petal edges as vector lines again. In 2.8.1 they looked soft at large sizes. Frames up to 64px repeat a painted copy of each petal, and the Petals import is about 18 KiB smaller.
+
+## [2.8.1] - 2026-12-27
+
+### Fixed
+- Petals avatars render faster with smaller embedded textures. Circle, squircle and square frames now reuse a single painted background petal while keeping the foreground lines and animated highlights separate.
+
+## [2.8.0] - 2026-12-27
+
+### Added
+- Petals adds 12 path-traced flowers with translucent petals and drawn edges, bringing the catalog to 195 avatars across ten packs.
+- Use `variant="petals"` or import `PetalsAvatar` and `PetalsAvatarGroup` from `@winkfold/avatars/petals`. `auto` keeps the flower loose on a transparent background; `circle`, `squircle` and `square` fill the shape with more petals, without a backdrop or border.
+- Petals includes a dedicated stylesheet at `@winkfold/avatars/styles/petals.css`. Like Planets, it needs `data:` in `img-src` under a restrictive Content Security Policy.
+
 ## [2.7.0] - 2026-12-26
 
 ### Added
@@ -53,13 +87,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Pixels pack with 16 crisp-edge pixel avatars, shape framing, and interactive tracking.
 - Stamps and Pixels exports for React, React Server Components, the web component, and per-pack stylesheets.
 - Six new friendly, playful, and calm Blocks characters: `sunny-grin`, `curious-tilt`, `cozy-doze`, `gentle-calm`, `starry-beam`, and `thoughtful-hm`.
-
-### Changed
-- Expanded the catalog from 80 to 118 avatars. Expanding Blocks from 20 to 26 changes unpinned name-to-avatar selection for `variant="all"` and `variant="blocks"`; pinned avatar IDs remain stable.
-
-## [Unreleased]
-
-### Added
 - `<WinkfoldProvider embedStyles={...} nonce={...}>` and `useWinkfoldConfig()` (exported from `@winkfold/avatars` and pack subpaths) for app-wide strict-CSP configuration without repeating props on every avatar.
 - Optional `nonce` prop on `Avatar`, `AvatarGroup`, pack-specific components, `/server` components, `@winkfold/avatars/core` (`renderAvatarSvg` / `serializeBuiltSvg`), and `@winkfold/avatars/web` (`<winkfold-avatar embed-styles="false" nonce="...">` / `mountAvatar`), plus `embedStyles` support in `/core` and `/web`.
 - Group interactive member rules (`[data-wf-member]`) in prebuilt `@winkfold/avatars/styles.css` and per-pack `@winkfold/avatars/styles/<pack>.css` stylesheets.
@@ -67,6 +94,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Comprehensive [`MIGRATION.md`](./MIGRATION.md) covering `boring-avatars` drop-in migration, `v1` â†’ `v2` upgrade notes, bundler/ESM guidance, and versioning policy.
 
 ### Changed
+- Expanded the catalog from 80 to 118 avatars. Expanding Blocks from 20 to 26 changes unpinned name-to-avatar selection for `variant="all"` and `variant="blocks"`; pinned avatar IDs remain stable.
 
 ### Fixed
 - Interactive `AvatarGroup` and pack-specific `*AvatarGroup` components (including `BlocksAvatarGroup`) now respect `embedStyles={false}` and emit zero `<style>` tags during SSR and after hydration.

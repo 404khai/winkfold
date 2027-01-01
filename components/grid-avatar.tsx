@@ -1,5 +1,3 @@
-"use client";
-
 import { memo } from "react";
 import type { AvatarShape, CompiledAvatar } from "@winkfold/avatars/art";
 import { buildAvatarSvg, escapeXml } from "@/lib/avatar-engine";
@@ -12,7 +10,7 @@ interface CachedGridSvg {
   readonly html: { readonly __html: string };
 }
 
-const gridSvgCache = new Map<string, CachedGridSvg>();
+const gridSvgCaches = new WeakMap<readonly CompiledAvatar[], Map<string, CachedGridSvg>>();
 
 function getGridSvg(
   pool: readonly CompiledAvatar[],
@@ -27,6 +25,11 @@ function getGridSvg(
   title: string | undefined,
   idPrefix: string
 ): CachedGridSvg {
+  let gridSvgCache = gridSvgCaches.get(pool);
+  if (!gridSvgCache) {
+    gridSvgCache = new Map();
+    gridSvgCaches.set(pool, gridSvgCache);
+  }
   const key = `${idPrefix}|${avatar}|${name}|${shape}|${palette}|${size}|${interactive ? 1 : 0}|${motion}`;
   const cached = gridSvgCache.get(key);
   if (cached) return cached;
@@ -48,7 +51,7 @@ function getGridSvg(
   return entry;
 }
 
-interface GridAvatarProps {
+export interface GridAvatarProps {
   avatar: string;
   name: string;
   shape: AvatarShape;
@@ -64,25 +67,29 @@ interface GridAvatarProps {
 
 // Ultra-lean, zero-hook avatar renderer for Library grid cards.
 // Avoids mounting React hooks/effects per SVG while emitting identical DOM markup.
+export function renderGridAvatar(pool: readonly CompiledAvatar[], {
+  avatar, name, shape, palette, colors, size, interactive = false, motion = "hover", title, idPrefix, accessibleLabel,
+}: GridAvatarProps) {
+  const svg = getGridSvg(pool, avatar, name, shape, palette, colors, size, interactive, motion, title, idPrefix);
+  return (
+    <svg
+      viewBox={svg.viewBox}
+      width={size}
+      height={size}
+      fill="none"
+      {...svg.dataAttributes}
+      role={accessibleLabel ? "button" : undefined}
+      tabIndex={accessibleLabel ? 0 : -1}
+      aria-hidden={accessibleLabel ? undefined : true}
+      aria-label={accessibleLabel}
+      className={svg.className}
+      dangerouslySetInnerHTML={svg.html}
+    />
+  );
+}
+
 export function createGridAvatar(pool: readonly CompiledAvatar[]) {
-  return memo(function GridAvatar({
-    avatar, name, shape, palette, colors, size, interactive = false, motion = "hover", title, idPrefix, accessibleLabel,
-  }: GridAvatarProps) {
-    const svg = getGridSvg(pool, avatar, name, shape, palette, colors, size, interactive, motion, title, idPrefix);
-    return (
-      <svg
-        viewBox={svg.viewBox}
-        width={size}
-        height={size}
-        fill="none"
-        {...svg.dataAttributes}
-        role={accessibleLabel ? "button" : undefined}
-        tabIndex={accessibleLabel ? 0 : -1}
-        aria-hidden={accessibleLabel ? undefined : true}
-        aria-label={accessibleLabel}
-        className={svg.className}
-        dangerouslySetInnerHTML={svg.html}
-      />
-    );
+  return memo(function GridAvatar(props: GridAvatarProps) {
+    return renderGridAvatar(pool, props);
   });
 }

@@ -18,7 +18,7 @@ import { PALETTES, type PaletteName } from "./palettes.js";
 import type { AvatarMotion, AvatarPack, AvatarShape, AvatarVariant, ProfileReaction } from "./generated/types.js";
 
 const VALID_SEASONS = new Set<AvatarSeason>(["auto", ...SEASONS]);
-const VALID_VARIANTS = new Set<AvatarVariant>(["all", ...ALL_AVATARS.map(item => item.pack)]);
+const VALID_VARIANTS = new Set<AvatarVariant>(["all", ...ALL_AVATARS.map(item => item.pack as AvatarVariant)]);
 const VALID_SHAPES = new Set<AvatarShape>(["auto", "circle", "squircle", "square"]);
 const VALID_MOTIONS = new Set<AvatarMotion>(["auto", "hover", "always", "off"]);
 const VALID_REACTIONS = new Set<ProfileReaction>(["delight", "curious", "sleepy"]);
@@ -94,6 +94,9 @@ function attachAvatarInteractions(
   };
 
   const triggerPop = () => {
+    const motion = svg.dataset.wfMotion;
+    if (motion === "off") return;
+    if (motion !== "always" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     window.clearTimeout(popTimer);
     svg.removeAttribute("data-wf-pop");
     void svg.getBoundingClientRect();

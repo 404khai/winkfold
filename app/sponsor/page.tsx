@@ -1,5 +1,6 @@
+/* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import type { CSSProperties } from "react";
 import IntentLink from "@/components/intent-link";
 import catalog from "@winkfold/avatars/catalog";
@@ -15,9 +16,8 @@ import { SITE_URL } from "@/lib/site";
 import { getSponsorAudience } from "@/lib/sponsor-audience";
 import { findSponsorPlacement, packPlacements, packPrice, titlePlacement, type SponsorPlacement, type SponsorPlacementId } from "@/lib/sponsor-placements";
 import { getSponsorAvailability } from "@/lib/sponsor-store";
-import { isSponsorActive } from "@/lib/title-sponsor";
+import { isSponsorActive, navSponsor } from "@/lib/title-sponsor";
 import { audiencePages } from "@/lib/audience-pages";
-import "../docs/docs.css";
 import "./sponsor.css";
 
 const actionArrow = <LinkArrow />;
@@ -33,6 +33,7 @@ const projects = [
   { name: "AI Dosa", logo: "ai-dosa.webp", href: "https://ai.dosa.dev" },
   { name: "uilab", logo: "uilab.webp", href: "https://uilab.tmih06.com" },
   { name: "Openinary", logo: "openinary.svg", href: "https://openinary.dev/?utm_source=winkfold&utm_medium=sponsor" },
+  { name: "Breezlab", logo: "breezlab.svg", href: "https://breezlab.dev" },
 ];
 
 export const metadata: Metadata = buildPageMetadata({
@@ -100,10 +101,10 @@ async function SponsorAudience() {
               <span>{label}</span>
               <span className="wf-sponsor-faces" data-pack={pack} aria-hidden="true">
                 {Array.from({ length: faceCount }, (_, index) => (
-                  <Image
+                  <img
                     key={index}
                     src={`/art/audience.svg${process.env.WINKFOLD_ART_QUERY}#${pack}-${faces[index % faces.length]}`}
-                    width={28} height={28} unoptimized alt=""
+                    width={28} height={28} loading="lazy" decoding="async" alt=""
                     style={{ "--i": index } as CSSProperties}
                   />
                 ))}
@@ -222,6 +223,19 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
           )}
         </section>
 
+        {isSponsorActive(navSponsor) && (
+          <section className="wf-docs-section" aria-labelledby="navbar-sponsor">
+            <div className="wf-sponsor-heading">
+              <h2 id="navbar-sponsor" className="wf-docs-section-title">Navbar Sponsor</h2>
+              <span className="wf-sponsor-price">3 months</span>
+            </div>
+            <p className="wf-docs-lead">
+              Your logo in the navbar across the site, with a preview card on hover.
+            </p>
+            <div className="wf-sponsor-active-title"><SponsorPill sponsor={navSponsor} label="Currently sponsored by" variant="banner" /></div>
+          </section>
+        )}
+
         <section className="wf-docs-section" aria-labelledby="sponsor-packs">
           <div className="wf-sponsor-heading">
             <h2 id="sponsor-packs" className="wf-docs-section-title">Pick a pack</h2>
@@ -245,7 +259,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             {PACK_SAMPLES.map((pack) => {
               const active = isSponsorActive(packSponsors[pack.id]) ? packSponsors[pack.id] : undefined;
               const state = states[pack.id];
-              const illustration = <span className="wf-sponsor-pack"><Image src={pack.still} alt="" width={24} height={24} unoptimized />{pack.label}</span>;
+              const illustration = <span className="wf-sponsor-pack"><img src={pack.still} alt="" width={24} height={24} loading="lazy" decoding="async" />{pack.label}</span>;
               return (
                 <li key={pack.id}>
                   {active ? (
@@ -258,7 +272,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
                       aria-label={`${pack.label} pack, sponsored by ${active.name}`}
                     >
                       <span className="wf-sponsor-slot-brand">
-                        {active.logo && <Image src={active.logo} alt="" width={22} height={22} unoptimized={active.logo.startsWith("/api/")} className="wf-sponsor-slot-brand-mark" />}
+                        {active.logo && <img {...getImageProps({ src: active.logo, alt: "", width: 22, height: 22, unoptimized: active.logo.startsWith("/api/"), className: "wf-sponsor-slot-brand-mark" }).props} alt="" />}
                         <span>{active.name}</span>
                         <LinkArrow className="wf-sponsor-slot-arrow" />
                       </span>
@@ -289,7 +303,7 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
             {projects.map(({ name, logo, href }) => (
               <li key={name}>
                 <a href={href} title={name} target="_blank" rel="noopener noreferrer">
-                  <Image src={`/used-by/${logo}`} alt="" width={22} height={22} unoptimized />
+                  <img src={`/used-by/${logo}`} alt="" width={22} height={22} loading="lazy" decoding="async" />
                   {name}
                 </a>
               </li>
@@ -302,8 +316,8 @@ export default async function SponsorPage({ searchParams }: PageProps<"/sponsor"
           <p className="wf-docs-lead">If you’re building something I might use, send me a link and offer a trial, subscription, or license.</p>
           <ul className="wf-sponsor-slots">
             <li style={{ gridColumn: "1 / -1" }}><a href={productAccessHref} className="wf-sponsor-slot"><span className="wf-sponsor-action-label">Offer product access {actionArrow}</span></a></li>
-            <li><a href="https://talvess.app" className="wf-sponsor-slot"><span><Image src="/talvess-logo.svg" alt="" width={25} height={20} />Talvess</span></a></li>
-            <li><a href="https://tracwell.app" className="wf-sponsor-slot"><span><Image src="/tracwell-logo.svg" alt="" width={22} height={22} />Tracwell</span></a></li>
+            <li><a href="https://talvess.app" className="wf-sponsor-slot"><span><img src="/talvess-logo.svg" alt="" width={25} height={20} loading="lazy" decoding="async" />Talvess</span></a></li>
+            <li><a href="https://tracwell.app" className="wf-sponsor-slot"><span><img src="/tracwell-logo.svg" alt="" width={22} height={22} loading="lazy" decoding="async" />Tracwell</span></a></li>
           </ul>
         </section>
 
