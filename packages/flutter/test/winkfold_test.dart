@@ -31,6 +31,7 @@ void main() {
   final goldens = _loadGoldens();
   final vectors = (goldens['vectors'] as List).cast<Map<String, dynamic>>();
   final catalog = (goldens['catalog'] as List).cast<Map<String, dynamic>>();
+  final fruitsCatalog = (goldens['fruitsCatalog'] as List).cast<Map<String, dynamic>>();
 
   group('hashSeed', () {
     test('matches the normative FNV-1a vectors', () {
@@ -86,10 +87,14 @@ void main() {
       final key = vector['key'] as String;
       final input = (vector['input'] as Map).cast<String, dynamic>();
       final expected = (vector['expected'] as Map).cast<String, dynamic>();
+      final pool = input['pool'] as String?;
+      final fruitPool = pool == 'fruits';
+      final vectorCatalog = fruitPool ? fruitsCatalog : catalog;
 
       test('$key — Tier A', () {
         final options = _optionsFromInput(input);
-        final resolved = wf.resolveAvatar(options);
+        final resolved =
+            fruitPool ? wf.resolveFruitsAvatar(options) : wf.resolveAvatar(options);
         final seedHash = wf.hashSeed(resolved.seed);
         expect(resolved.seed, expected['seed'], reason: 'seed');
         expect(seedHash, expected['seedHash'], reason: 'seedHash');
@@ -98,7 +103,7 @@ void main() {
         expect(resolved.id, expected['avatarId'], reason: 'avatarId');
         expect(resolved.slug, expected['slug'], reason: 'slug');
         expect(resolved.name, expected['name'], reason: 'name');
-        final catalogIndex = catalog.indexWhere((e) => e['id'] == resolved.id);
+        final catalogIndex = vectorCatalog.indexWhere((e) => e['id'] == resolved.id);
         expect(catalogIndex, expected['catalogIndex'], reason: 'catalogIndex');
         expect(resolved.shape, expected['shape'], reason: 'shape');
         expect(resolved.viewBox, expected['viewBox'], reason: 'viewBox');
@@ -113,12 +118,14 @@ void main() {
       test('$key — Tier B SVG byte parity', () {
         final options = _optionsFromInput(input);
         final size = input['size'] ?? 64;
-        final svg = wf.renderAvatarSvg(options.copyWith(
+        final renderOptions = options.copyWith(
           motion: 'off',
           embedStyles: false,
           size: size,
-          idPrefix: options.idPrefix,
-        ));
+        );
+        final svg = fruitPool
+            ? wf.renderFruitsSvg(renderOptions)
+            : wf.renderAvatarSvg(renderOptions);
         expect(svg, expected['svg']);
       });
     }
@@ -138,10 +145,10 @@ void main() {
     expect(wf.renderAvatarSvg(options), full['svg']);
   });
 
-  test('catalog snapshot matches all 183 compiled avatars', () {
+  test('catalog snapshot matches all 219 compiled avatars', () {
     expect(wf.catalog.length, (goldens['algorithm'] as Map)['catalogCount']);
-    expect(wf.catalog.length, 183);
-    expect(catalog.length, 183);
+    expect(wf.catalog.length, 219);
+    expect(catalog.length, 219);
     for (var i = 0; i < catalog.length; i++) {
       final expected = catalog[i];
       final actual = wf.catalog[i];
@@ -156,10 +163,38 @@ void main() {
     }
   });
 
+  test('fruits catalog snapshot matches all 20 compiled fruits', () {
+    expect(wf.fruitsAvatars.length, (goldens['algorithm'] as Map)['fruitCount']);
+    expect(wf.fruitsAvatars.length, 20);
+    expect(fruitsCatalog.length, 20);
+    for (var i = 0; i < fruitsCatalog.length; i++) {
+      final expected = fruitsCatalog[i];
+      final actual = wf.fruitsAvatars[i];
+      expect(actual.id, expected['id'], reason: 'fruitsCatalog[$i].id');
+      expect(actual.pack, 'fruits', reason: 'fruitsCatalog[$i].pack');
+      expect(actual.slug, expected['slug'], reason: 'fruitsCatalog[$i].slug');
+      expect(actual.name, expected['name'], reason: 'fruitsCatalog[$i].name');
+      expect(actual.viewBox, expected['viewBox'], reason: 'fruitsCatalog[$i].viewBox');
+      expect(actual.defaultBg, expected['defaultBg'], reason: 'fruitsCatalog[$i].defaultBg');
+      expect((expected as Map)['index'], i);
+    }
+  });
+
+  test('the shared catalog excludes the Fruits pool', () {
+    expect(wf.catalog.any((a) => a.pack == 'fruits'), isFalse);
+    expect(wf.fruitsAvatars.every((a) => a.pack == 'fruits'), isTrue);
+    // The shared entry point does not know fruit ids, matching @winkfold/avatars.
+    final shared = wf.resolveAvatar(const wf.AvatarOptions(avatar: 'fruits/kiwi'));
+    expect(shared.pack, isNot('fruits'));
+    final fruits = wf.resolveFruitsAvatar(const wf.AvatarOptions(avatar: 'fruits/kiwi'));
+    expect(fruits.id, 'fruits/kiwi');
+  });
+
   test('every catalog avatar renders in every shape and with a palette', () {
-    for (final av in wf.catalog) {
+    for (final av in [...wf.catalog, ...wf.fruitsAvatars]) {
+      final render = av.pack == 'fruits' ? wf.renderFruitsSvg : wf.renderAvatarSvg;
       for (final shape in ['auto', 'circle', 'squircle', 'square']) {
-        final svg = wf.renderAvatarSvg(wf.AvatarOptions(
+        final svg = render(wf.AvatarOptions(
           avatar: av.id,
           shape: shape,
           size: 64,
@@ -168,7 +203,7 @@ void main() {
         expect(svg.endsWith('</svg>'), isTrue, reason: '${av.id} $shape');
         expect(svg.contains('data-wf-id="${av.id}"'), isTrue);
       }
-      final colored = wf.renderAvatarSvg(wf.AvatarOptions(
+      final colored = render(wf.AvatarOptions(
         avatar: av.id,
         colors: 'vivid',
         background: '#101010',
@@ -177,6 +212,35 @@ void main() {
       ));
       expect(colored, contains('data-wf-interactive="true"'));
     }
+  });
+
+  test('petal avatars switch collar art and DOM id suffix at size 64', () {
+    const small = wf.AvatarOptions(avatar: 'petals/alstro', shape: 'squircle', size: 64);
+    const large = wf.AvatarOptions(avatar: 'petals/alstro', shape: 'squircle', size: 96);
+    expect(wf.resolveAvatar(small).idPrefix, endsWith('-s'));
+    expect(wf.resolveAvatar(large).idPrefix, isNot(endsWith('-s')));
+    final smallSvg = wf.renderAvatarSvg(small);
+    final largeSvg = wf.renderAvatarSvg(large);
+    expect(smallSvg, contains('data-wf-id="petals/alstro"'));
+    expect(smallSvg, isNot(equals(largeSvg)));
+  });
+
+  test('orcs and plants carry their own interactive CSS', () {
+    final orc = wf.renderAvatarSvg(const wf.AvatarOptions(
+      avatar: 'orcs/krag',
+      shape: 'squircle',
+      interactive: true,
+      size: 64,
+    ));
+    expect(orc, contains('@keyframes wf-orcs-roar'));
+    expect(orc, contains('data-part="tusks"'));
+    final petals = wf.renderAvatarSvg(const wf.AvatarOptions(
+      avatar: 'petals/lily',
+      interactive: true,
+      size: 64,
+    ));
+    expect(petals, contains('@keyframes wf-petals-open'));
+    expect(petals, contains('data-part="lean"'));
   });
 
   test('profile reactions embed the profile reaction CSS', () {

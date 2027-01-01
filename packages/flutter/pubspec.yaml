@@ -1,8 +1,8 @@
 name: winkfold
 description: >-
-  Deterministic, animated SVG avatars for Flutter and Dart: 183 hand-drawn
-  characters across 9 packs, ported byte-for-byte from @winkfold/avatars.
-version: 1.0.0
+  Deterministic, animated SVG avatars for Flutter and Dart: 239 hand-drawn
+  characters across 12 packs, ported byte-for-byte from @winkfold/avatars.
+version: 1.1.0
 homepage: https://github.com/404khai/winkfold/tree/main/packages/flutter
 repository: https://github.com/404khai/winkfold/tree/main/packages/flutter
 issue_tracker: https://github.com/404khai/winkfold/issues

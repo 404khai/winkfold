@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:winkfold/winkfold.dart';
 
-/// Avatars shown in the README banner, one from each of eight packs.
+/// Avatars shown in the README banner, one from each of eleven packs.
 const bannerAvatars = <String>[
   'doodles/heart-eyes',
   'blocks/side-eye-smirk',
@@ -13,6 +13,9 @@ const bannerAvatars = <String>[
   'pixels/beret',
   'bauhaus/skip',
   'planets/opal',
+  'petals/cosmos',
+  'orcs/krag',
+  'fruits/kiwi',
 ];
 
 /// Renders the banner avatars from the real engine output into `args[0]`
@@ -29,9 +32,11 @@ void main(List<String> args) {
       motion: 'always',
       size: size,
     );
-    final svg = renderAvatarSvg(options);
+    final isFruit = id.startsWith('fruits/');
+    final svg = isFruit ? renderFruitsSvg(options) : renderAvatarSvg(options);
+    final resolved =
+        isFruit ? resolveFruitsAvatar(options) : resolveAvatar(options);
     final file = File('${outDir.path}/avatar-$i.svg')..writeAsStringSync(svg);
-    final resolved = resolveAvatar(options);
     manifest.add({
       'id': id,
       'slug': resolved.slug,

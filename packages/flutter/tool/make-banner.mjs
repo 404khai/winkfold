@@ -26,7 +26,7 @@ const docDir = join(pkgDir, 'doc');
 
 const WIDTH = 1000;
 const HEIGHT = 220;
-const SIZE = 108;
+const SIZE = 84;
 const FPS = 20;
 const LOOP_SECONDS = 3.8;
 const FRAMES = Math.round(LOOP_SECONDS * FPS);

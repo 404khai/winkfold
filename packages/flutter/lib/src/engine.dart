@@ -167,7 +167,11 @@ String resolveShape(String? shape, bool? square) {
 }
 
 bool _isDefaultPack(String pack) => pack == 'doodles' || pack == 'blocks' || pack == 'profiles';
-bool _usesTilt(String pack) => pack == 'pixels' || pack == 'blots' || pack == 'bauhaus';
+bool _usesTilt(String pack) =>
+    pack == 'pixels' || pack == 'blots' || pack == 'bauhaus' || pack == 'orcs';
+
+bool _isPlant(String pack) => pack == 'petals' || pack == 'fruits';
+bool _isSeasonless(String pack) => pack == 'planets' || pack == 'orcs' || _isPlant(pack);
 
 class _PoolIndex {
   _PoolIndex(this.byId, this.byVariant);
@@ -202,9 +206,21 @@ int _frameHashFor(CompiledAvatar item, String seed, String shape, String color) 
   return hashField(hashField(face, shape), color);
 }
 
-String _baseToken(CompiledAvatar item, String seed, String shape, String color, String? idPrefix) {
+/// Painted frame petals stay sharp up to this size on a 2x screen.
+bool _isSmallSize(Object? size) => jsNumber(size) <= 64;
+
+String _baseToken(
+  CompiledAvatar item,
+  String seed,
+  String shape,
+  String color,
+  String? idPrefix,
+  Object? size,
+) {
   if (idPrefix != null && idPrefix.isNotEmpty) return idPrefix.replaceAll(_idUnsafeRe, '');
-  return 'wf-${_frameHashFor(item, seed, shape, color).toRadixString(36)}';
+  // Both petal versions may sit on one page, so their shared IDs must not collide.
+  final suffix = item.framePetals != null && _isSmallSize(size) ? '-s' : '';
+  return 'wf-${_frameHashFor(item, seed, shape, color).toRadixString(36)}$suffix';
 }
 
 ResolvedAvatar resolveFromPool(
@@ -231,10 +247,10 @@ ResolvedAvatar resolveFromPool(
   final paletteRaw = palette != null ? palette[hashSeed('$seed::wf-color') % palette.length] : null;
   final paletteColor = sanitizeCssColor(paletteRaw);
   final backdropColor = sanitizeCssColor(options.background);
-  final planet = item.pack == 'planets';
 
   var color = paletteColor ?? item.defaultBg;
-  String? inkColor = planet ? paletteColor : item.defaultInk;
+  String? inkColor =
+      _isSeasonless(item.pack) && item.framedBody == null ? paletteColor : item.defaultInk;
   if (item.framedBody != null) {
     if (paletteColor != null) inkColor = silhouetteInk(color);
     if (shape != 'auto' && backdropColor != null) inkColor = backdropColor;
@@ -267,7 +283,7 @@ ResolvedAvatar resolveFromPool(
               : item.viewBox;
 
   final fh = _frameHashFor(item, seed, shape, color);
-  final token = _baseToken(item, seed, shape, color, options.idPrefix);
+  final token = _baseToken(item, seed, shape, color, options.idPrefix, options.size);
 
   return ResolvedAvatar(
     id: item.id,
@@ -306,9 +322,13 @@ String _packBaseRules(String pack) {
     case 'blots':
     case 'pixels':
     case 'bauhaus':
+    case 'orcs':
       return _centeredParts;
     case 'planets':
+    case 'petals':
       return '';
+    case 'fruits':
+      return '{R}{contain:layout style}';
     case 'blocks':
       return '{R} .m-el{transform-box:fill-box;transform-origin:center}';
     case 'profiles':
@@ -342,6 +362,25 @@ String _faceInteractiveCss(String sel, [bool tilt = false]) {
   return tilt ? '@media (prefers-reduced-motion:no-preference){$rules}' : rules;
 }
 
+// The stamens stand above the petals, so they travel further as the flower leans.
+String _petalsInteractiveCss(String sel) {
+  final active = '$sel[data-wf-interactive="true"]:not([data-wf-motion="off"])';
+  return '@media (prefers-reduced-motion:no-preference){'
+      '$active [data-part="face"]{transform-origin:50px 50px;transform:translate(var(--wf-shift-x,0px),var(--wf-shift-y,0px)) rotate(var(--wf-tilt,0deg))}'
+      '$active [data-part="lean"]{transform:translate(var(--wf-shift-x,0px),var(--wf-shift-y,0px))}'
+      '$active :is([data-part="face"],[data-part="lean"]){transition:transform 260ms cubic-bezier(.23,1,.32,1)}'
+      '$active[data-wf-tracking="true"] :is([data-part="face"],[data-part="lean"]){transition:transform 70ms linear}'
+      '$active[data-wf-pop="true"] [data-part="face"]{animation:wf-petals-open 620ms cubic-bezier(.23,1,.32,1)}}';
+}
+
+const String _petalsOpenKeyframes =
+    '@keyframes wf-petals-open{0%{transform:scale(1)}26%{transform:scale(.86) rotate(-16deg)}66%{transform:scale(1.03) rotate(4deg)}100%{transform:scale(1)}}';
+
+// A clicked orc widens its eyes and flashes its tusks.
+String _orcsRoarCss(String sel) =>
+    '@media (prefers-reduced-motion:no-preference){$sel[data-wf-interactive="true"][data-wf-pop="true"]:not([data-wf-motion="off"]) :is([data-part="tusks"],[data-part="eyes"]){animation:wf-orcs-roar 280ms}}'
+    '@keyframes wf-orcs-roar{40%{transform:scale(1.15)}}';
+
 String buildAvatarCss(
   CompiledAvatar item,
   String motion,
@@ -374,8 +413,12 @@ String buildAvatarCss(
       parts.add(_faceInteractiveCss(rootSel) + _popKeyframeFace);
     } else if (item.pack == 'stamps') {
       parts.add(_stampsInteractiveCss(rootSel) + _stampPressKeyframes);
+    } else if (_isPlant(item.pack)) {
+      parts.add(_petalsInteractiveCss(rootSel) + _petalsOpenKeyframes);
     } else if (_usesTilt(item.pack) && motion != 'off') {
-      parts.add(_faceInteractiveCss(rootSel, true) + _popKeyframeBlocks);
+      parts.add(_faceInteractiveCss(rootSel, true) +
+          _popKeyframeBlocks +
+          (item.pack == 'orcs' ? _orcsRoarCss(rootSel) : ''));
     }
   }
 
@@ -421,13 +464,37 @@ String _recolorBloomStops(String markup) {
 final RegExp _headwearRe = RegExp(r'<g data-layer="headwear">[\s\S]*?<\/g>');
 final RegExp _hairRe = RegExp(r'<g data-layer="hair">[\s\S]*?<\/g>');
 
-String _bodyTemplate(ResolvedAvatar resolved, bool isBoxFramed) {
+String _bodyTemplate(ResolvedAvatar resolved, bool isBoxFramed, [Object? size]) {
   final item = resolved.item;
   final shape = resolved.shape;
   final inkColor = resolved.inkColor;
-  if (item.framedBody != null && shape != 'auto') return item.framedBody!;
+  final shapes = item.shapes;
+  if (shapes != null) {
+    // The skin follows the edge of each shape, so every shape has its own painting.
+    // Without a tint the filter token compiles to "none", so the painting renders untouched.
+    final shapeMarkup = shape == 'auto' ? null : (shapes[shape] ?? '');
+    final art = shapeMarkup == null
+        ? item.body
+        : inkColor != null
+            ? '<g filter="__TINT__">$shapeMarkup</g>'
+            : shapeMarkup;
+    return (inkColor != null ? item.framedFill ?? '' : '') + art;
+  }
+  if (shape == 'auto') {
+    if (item.pack == 'bloom' && inkColor != null) return _recolorBloomStops(item.body);
+    return item.body;
+  }
+  final collars = item.collars;
+  if (collars != null) {
+    final petals = _isSmallSize(size) ? 'painted' : 'drawn';
+    // More petals fill the shape behind the flower. They stay put while it sways.
+    return '${item.framePetals?[petals] ?? ''}${item.framedFill ?? ''}${collars[shape] ?? ''}'
+        '<g transform="translate(50 50) scale(${isBoxFramed ? 0.8 : 0.78}) translate(-50 -50)">${item.body}</g>';
+  }
+  final framedBody = item.framedBody;
+  if (framedBody != null) return framedBody;
   if (item.pack == 'bloom' && inkColor != null) return _recolorBloomStops(item.body);
-  final framed = item.pack == 'profiles' && shape != 'auto';
+  final framed = item.pack == 'profiles';
   final hair = framed && isBoxFramed && item.framedHair != null && item.framedHair!.isNotEmpty;
   if (hair || (framed && item.hideHeadwearOnFramed)) {
     var body = item.body;
@@ -581,7 +648,8 @@ BuiltAvatarSvg buildAvatarSvg(
   final reaction = item.pack == 'profiles' ? options.reaction : null;
   final isBoxFramed = shape == 'squircle' || shape == 'square';
 
-  final baseToken = _baseToken(item, resolved.seed, shape, color, options.idPrefix);
+  final baseToken =
+      _baseToken(item, resolved.seed, shape, color, options.idPrefix, options.size);
   final uniqueToken = baseToken;
   final frameClipId = '$uniqueToken-frame';
 
@@ -589,6 +657,8 @@ BuiltAvatarSvg buildAvatarSvg(
       ? '<path fill="$color" d="${item.blobPath}"/>'
       : '';
 
+  // A palette color re-dyes these textures. Without one they keep their own pigments.
+  final tinted = _isSeasonless(item.pack) && inkColor != null;
   var framedFill = isBoxFramed && item.framedFill != null ? item.framedFill! : '';
   var stampHalftone = '';
   var stampContour = '';
@@ -650,7 +720,7 @@ BuiltAvatarSvg buildAvatarSvg(
     }
   }
 
-  final body = _renderTemplate(_bodyTemplate(resolved, isBoxFramed), [
+  final body = _renderTemplate(_bodyTemplate(resolved, isBoxFramed, options.size), [
     blobMarkup,
     color,
     color,
@@ -663,10 +733,20 @@ BuiltAvatarSvg buildAvatarSvg(
     stampHalftone,
     stampContour,
     rimFill,
-    inkColor != null ? 'url(#$uniqueToken-color)' : 'none',
+    tinted ? 'url(#$uniqueToken-color)' : 'none',
   ]);
 
   var innerMarkup = body;
+  // Square fruit art already fills the clipping viewport exactly, so a clipPath only adds raster work.
+  if (item.shapes != null && shape != 'auto' && shape != 'square') {
+    innerMarkup = _wrapClip(frameClipId, _frameElement(shape, 100), body);
+  }
+  if (_isPlant(item.pack) && backdropColor != null) {
+    innerMarkup = _frameElement(shape, 100, backdropColor) +
+        (shape == 'auto'
+            ? '<g transform="translate(50 50) scale(0.88) translate(-50 -50)">$innerMarkup</g>'
+            : innerMarkup);
+  }
   if (item.pack == 'doodles') {
     if (shape == 'auto') {
       if (backdropColor != null) {

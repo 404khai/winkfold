@@ -25,6 +25,9 @@ class CompiledAvatar {
     this.framedOverlay,
     this.framedHair,
     this.hideHeadwearOnFramed = false,
+    this.framePetals,
+    this.collars,
+    this.shapes,
     this.pixelHead,
   });
 
@@ -51,9 +54,17 @@ class CompiledAvatar {
       framedOverlay: json['framedOverlay'] as String?,
       framedHair: json['framedHair'] as String?,
       hideHeadwearOnFramed: json['hideHeadwearOnFramed'] == true,
+      framePetals: _stringMap(json['framePetals']),
+      collars: _stringMap(json['collars']),
+      shapes: _stringMap(json['shapes']),
       pixelHead: head is List ? head.map((v) => v as num).toList() : null,
       body: json['body'] as String,
     );
+  }
+
+  static Map<String, String>? _stringMap(Object? raw) {
+    if (raw is! Map) return null;
+    return raw.map((key, value) => MapEntry(key as String, value as String));
   }
 
   final String id;
@@ -76,6 +87,9 @@ class CompiledAvatar {
   final String? framedOverlay;
   final String? framedHair;
   final bool hideHeadwearOnFramed;
+  final Map<String, String>? framePetals;
+  final Map<String, String>? collars;
+  final Map<String, String>? shapes;
   final List<num>? pixelHead;
   final String body;
 }
@@ -84,12 +98,14 @@ class CompiledArtSet {
   CompiledArtSet({
     required this.source,
     required this.avatars,
+    required this.fruitsAvatars,
     required this.profilesBaseRules,
     required this.profilesReactionCss,
   });
 
   final String source;
   final List<CompiledAvatar> avatars;
+  final List<CompiledAvatar> fruitsAvatars;
   final String profilesBaseRules;
   final String profilesReactionCss;
 }
@@ -99,9 +115,13 @@ CompiledArtSet _decodeArt() {
   final avatars = (json['avatars'] as List)
       .map((e) => CompiledAvatar.fromJson(e as Map<String, dynamic>))
       .toList(growable: false);
+  final fruits = (json['fruitsAvatars'] as List?)
+      ?.map((e) => CompiledAvatar.fromJson(e as Map<String, dynamic>))
+      .toList(growable: false);
   return CompiledArtSet(
     source: (json['source'] as String?) ?? '',
     avatars: avatars,
+    fruitsAvatars: fruits ?? const <CompiledAvatar>[],
     profilesBaseRules: (json['profilesBaseRules'] as String?) ?? '',
     profilesReactionCss: (json['profilesReactionCss'] as String?) ?? '',
   );
@@ -109,5 +129,9 @@ CompiledArtSet _decodeArt() {
 
 final CompiledArtSet compiledArt = _decodeArt();
 
-/// The 183 compiled avatars in catalog order (`ALL_AVATARS`).
+/// The 219 compiled avatars in catalog order (`ALL_AVATARS`). Fruits ships as
+/// its own pool — see [fruitsAvatars].
 List<CompiledAvatar> get allAvatars => compiledArt.avatars;
+
+/// The 20 compiled Fruits avatars in catalog order (`FRUITS_AVATARS`).
+List<CompiledAvatar> get fruitsAvatars => compiledArt.fruitsAvatars;
